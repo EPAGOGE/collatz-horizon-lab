@@ -1,17 +1,17 @@
 {
   "forbid_unsafe_code": true,
-  "self_contained_verified_limit": 17592186044416,
-  "self_contained_verified_bits": 44,
-  "elapsed_2pow44_verification_secs": 416.1823,
-  "mod_2_38_fast_drop_classes": 135504196290,
-  "mod_2_38_total_odd_classes": 137438953472,
-  "mod_2_38_fast_drop_percent": 98.5923,
-  "item2_conjecture_7_1_proved_for_all_L_1_to_44": true,
-  "max_compressed_glide_below_2pow44": 688,
-  "max_compressed_glide_champion_below_2pow44": 13179928405231,
-  "exact_E_base_L44_S1100": 1.3030340196e-7,
-  "exact_dyadic_var_upper_L44_S1760_40L": 6.4972099548e-7,
-  "exact_dyadic_var_upper_L44_S1936_44L": 1.2687762101e-9,
+  "self_contained_verified_limit": 70368744177664,
+  "self_contained_verified_bits": 46,
+  "elapsed_2pow46_verification_secs": 1022.2650,
+  "mod_2_36_fast_drop_classes": 33832055614,
+  "mod_2_36_total_odd_classes": 34359738368,
+  "mod_2_36_fast_drop_percent": 98.4642,
+  "item2_conjecture_7_1_proved_for_all_L_1_to_46": true,
+  "max_compressed_glide_below_2pow46": 712,
+  "max_compressed_glide_champion_below_2pow46": 31835572457967,
+  "exact_E_base_L46_S1150": 9.1482096343e-8,
+  "exact_dyadic_var_upper_L46_S1840_40L": 4.9678671483e-7,
+  "exact_dyadic_var_upper_L46_S2024_44L": 6.8492185420e-10,
   "exponential_rhin_min_Smax_over_L_ge_34": 1126.8396,
   "symbolic_2_21_certified_progressions": 1001965,
   "symbolic_2_21_total_odd_progressions": 1048576,
@@ -30,7 +30,7 @@
   "shtuka_weyl_k7_perturbation_margin": 1.171e-13,
   "steiner_1circuit_checked_max_r": 75,
   "unconditional_theorem_a_self_contained_for_all_n_ge_2": true,
-  "item2_L1_to_44_records": [
+  "item2_L1_to_46_records": [
     {"L": 1, "horizon_25L": 25, "shell_max_glide": 0, "shell_champion": 1, "max_glide_below_2pow_L": 0, "champion": 1, "exact_E_base_25L": 3.4163117409e-2},
     {"L": 2, "horizon_25L": 50, "shell_max_glide": 4, "shell_champion": 3, "max_glide_below_2pow_L": 4, "champion": 3, "exact_E_base_25L": 1.3266756332e-2},
     {"L": 3, "horizon_25L": 75, "shell_max_glide": 7, "shell_champion": 7, "max_glide_below_2pow_L": 7, "champion": 7, "exact_E_base_25L": 6.5904794257e-3},
@@ -74,6 +74,8 @@
     {"L": 41, "horizon_25L": 1025, "shell_max_glide": 606, "shell_champion": 2081751768559, "max_glide_below_2pow_L": 606, "champion": 2081751768559, "exact_E_base_25L": 2.5371012769e-7},
     {"L": 42, "horizon_25L": 1050, "shell_max_glide": 604, "shell_champion": 3122627652839, "max_glide_below_2pow_L": 606, "champion": 2081751768559, "exact_E_base_25L": 2.0789899828e-7},
     {"L": 43, "horizon_25L": 1075, "shell_max_glide": 592, "shell_champion": 7232421807387, "max_glide_below_2pow_L": 606, "champion": 2081751768559, "exact_E_base_25L": 1.6607815848e-7},
-    {"L": 44, "horizon_25L": 1100, "shell_max_glide": 688, "shell_champion": 13179928405231, "max_glide_below_2pow_L": 688, "champion": 13179928405231, "exact_E_base_25L": 1.3030340196e-7}
+    {"L": 44, "horizon_25L": 1100, "shell_max_glide": 688, "shell_champion": 13179928405231, "max_glide_below_2pow_L": 688, "champion": 13179928405231, "exact_E_base_25L": 1.3030340196e-7},
+    {"L": 45, "horizon_25L": 1125, "shell_max_glide": 712, "shell_champion": 31835572457967, "max_glide_below_2pow_L": 712, "champion": 31835572457967, "exact_E_base_25L": 1.1157868520e-7},
+    {"L": 46, "horizon_25L": 1150, "shell_max_glide": 706, "shell_champion": 63671144915935, "max_glide_below_2pow_L": 712, "champion": 31835572457967, "exact_E_base_25L": 9.1482096343e-8}
   ]
 }

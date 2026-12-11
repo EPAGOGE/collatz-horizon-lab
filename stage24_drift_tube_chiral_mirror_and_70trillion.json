@@ -1,0 +1,84 @@
+{
+  "stage": 24,
+  "elapsed_secs": 1.7004,
+  "verified_bits": 46,
+  "verified_limit": 70368744177664,
+  "top_champion": 31835572457967,
+  "top_glide": 712,
+  "theorem26_drift_tube": {
+    "S_checked": 1000,
+    "max_ratio_lower_bound": 1.0,
+    "max_ratio_upper_bound": 0.34536591,
+    "optimal_mu_cut": 0.23,
+    "min_shells_killed_L_gt_top": 69191,
+    "worst_log2_high_val_sum_at_mu_0p23": -19.8577
+  },
+  "theorem27_chiral_mirror_and_bilinear_nogo": {
+    "mirror_states_verified_zero_errors": 2902,
+    "W_post": 14,
+    "L_grid": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "bilinear_l1_modulus_sums": [
+      50.81346,
+      97.008379,
+      139.651192,
+      137.298504,
+      255.85464,
+      357.282884,
+      381.885724,
+      630.659303,
+      874.253968
+    ],
+    "signed_H_plus1_3n_plus_1": [
+      1.085083,
+      2.332031,
+      1.15509,
+      -2.689819,
+      -1.303162,
+      -3.491516,
+      -0.983032,
+      -1.316284,
+      -1.561829
+    ],
+    "signed_H_minus1_3n_minus_1_origin": [
+      2.085083,
+      1.332031,
+      0.15509,
+      -0.689819,
+      -0.303162,
+      0.508484,
+      -1.983032,
+      -3.316284,
+      -10.561829
+    ],
+    "signed_H_minus2_3n_minus_1_shell": [
+      -0.914917,
+      -1.667969,
+      -0.84491,
+      -0.689819,
+      -1.303162,
+      -2.491516,
+      -1.983032,
+      -11.316284,
+      6.438171
+    ]
+  },
+  "theorem28_scalar_subgaussian_mgf": {
+    "W3_tested": 9,
+    "exact_variance_8W3_3_minus_29_12": 21.5833333333,
+    "empirical_variance": 21.5833333333,
+    "max_scalar_mgf_vs_census_error": 5.684341886080802e-14,
+    "top_champion_active_glide_mean_Q3": 1.866573,
+    "top_champion_post_glide_step1600_mean_Q3": 1.840745
+  },
+  "figure_path": "figures/Collatz_Stage24_70Trillion_DriftTube_and_Chiral_Mirror.png"
+}

@@ -1,23 +1,23 @@
 # `collatz-horizon-lab` — Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem
 
 **Author:** Justin T. Hill · **EPAGOGE Research** (`justin@epagoge.io`)  
-**Release:** Monograph v9 (December 2026) · **25 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`16/16` Suites, $17.59\text{T}$ / $2^{44}$ Frontier)**
+**Release:** Monograph v10 (`v10.0.0`, December 2026) · **28 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`19/19` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
 
 ---
 
 ## Papers Built in This Repository
 
-- **[50-Page Research Monograph (v9) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
-  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Twenty-Five Machine-Verified Unconditional Theorems, $17.59$-Trillion ($2^{44}$) Proof of Conjecture 7.1 ($L \le 44$), Cross-Radix Spectral Complementarity, and Exponential-Horizon Shell Annihilation ($L \ge 45$).*
+- **[55-Page Research Monograph (v10) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
+  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Twenty-Eight Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Sub-Gaussian Drift-Tube Localization, and Chiral Bilinear Duality ($L \ge 47$).*
 - **[4-Page Companion Technical Note — PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
   *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
-- **[25-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+- **[28-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
 
-![Stage 23: 17.59-Trillion (2^44) Zero-Unsafe Rust Proof & Exponential-Horizon High-Valuation Shell Annihilation](figures/Collatz_Stage23_17Trillion_and_Exponential_Horizon_Annihilation.png)
+![Stage 24: 70.37-Trillion (2^46) Zero-Unsafe Rust Proof, Drift-Tube Localization & Chiral Bilinear Duality](figures/Collatz_Stage24_70Trillion_DriftTube_and_Chiral_Mirror.png)
 
 ---
 
-## Key Machine-Verified Results (Monograph v9)
+## Key Machine-Verified Results (Monograph v10)
 
 Every theorem is proved algebraically, audited against the **Three-System Adversarial Litmus Test** ($3n+1$ vs. $3n-1$ vs. $5n+1$), and machine-verified inside a zero-dependency `#![forbid(unsafe_code)]` Rust crate ([`rust-verifier/`](rust-verifier/)) paired with 85-to-130 digit arbitrary-precision Python audits:
 
@@ -29,16 +29,16 @@ Every theorem is proved algebraically, audited against the **Three-System Advers
    - Symbolic $2$-adic dominance identity $\mathrm{cert}(k) \equiv 2^{k-1} - |B_k|$ (`96.5837%` certified at $k = 24$), unconditional dyadic-block $L^1$/$L^2$ carry-spin decoupling ($25L, 40L, 44L$), $\Theta(1)$ Cosine–Sine Plancherel non-decay barrier, and exact bidirectional $3$-adic short-arc duality.
 3. **$2\text{D}$ Chiral Carry Lattice, Farkas Budget-Wall Duality, & Coercive Ghost Potentials (Theorems 11–15):**
    - Spacewise $\{0,1,2\}$ carry-lattice tensor network with top-front spectral convergence $O(9^{-w})$ to $\log_3 2$, universal base-$3$ carry–parity coboundary $2 s_3(T_{\mathrm{bit}}(x)) - s_3(x) \equiv 2 B(x) + 3\epsilon(x)$, Farkas LP duality proof of the $(2;1,4)$ residue-budget trap, global constant-horizon no-go $\sup \Delta_M V / M \ge \log_2(3/2)$, and parameter-free coercive universal ghost potential $\mathcal{G}_P(x) \ge 0$.
-4. **$17.59$-Trillion ($2^{44}$) Zero-`unsafe` Rust Proof of Conjecture 7.1 for $1 \le L \le 44$:**
-   - Zero-allocation streaming parallel `mod 2^38` DFS tree sieve with `16`-bit L2 jump table and algebraic step-by-$2$ even-drop skipping (`98.5923%` fast-dropped, cross-checked bit-for-bit across $12.88$ billion integers against `mod 2^24`) verifies **all $1 \le n \le 2^{44} = 17{,}592{,}186{,}044{,}416$** in `416.18s`, proving $\max_{2 \le n < 2^{44}} \tau_{\mathrm{glide}}(n) = 688 < 1{,}100 = 25 \times 44$ and rediscovering from scratch the OEIS `A006877` global champion `13,179,928,405,231` at $L = 44$ ([`rust_formal_verification_report.json`](rust_formal_verification_report.json)).
-5. **Post-Horizon Cushion-Fibered MPS, Chiral Base-$3$ MGF, Cross-Radix Complementarity, & Exponential-Horizon Annihilation (Theorems 16–25):**
-   - Proves $> 99.52\%$ immediate pre-horizon extinction for every shell $L \ge 45$, linear preimage diameter ($\mu \equiv 1$ across all $6{,}385{,}637$ states of $B_{29}$), $120$-bit Dirichlet–MPS post-horizon resolvent (`RMS = 3.27e-17`), $3\times$ chiral base-$3$ carry symmetry breaking ($\Lambda_+(\lambda) = (1 + 2\cosh 2\lambda)/3$ vs. $\Lambda_- \equiv 1/3$), ultrametric–Archimedean cross-radix uncertainty $R_{\mathrm{wrap}} \cdot 2^j \ge 3^{m-b}$, and **Theorem 25**: unconditional Doob-kernel annihilation of **all $\ge 45{,}030$ initial post-horizon valuation shells** $L \le M \le \lfloor 0.15\, S_{\max}(L)\rfloor$ ($< 2^{-2{,}600} < 10^{-782}$, plunging double-exponentially as $\exp(-c \cdot 2^{L/14.3})$ for $L \ge 270$) plus $\mathcal{E}_{\mathrm{shell}}, \mathrm{Var}_H < 2^{-14{,}000} < 10^{-4{,}214}$ at $S_{\max}(L)$.
+4. **$70.37$-Trillion ($2^{46}$) Zero-`unsafe` Rust Proof of Conjecture 7.1 for $1 \le L \le 46$:**
+   - Zero-allocation streaming parallel `mod 2^36` DFS tree sieve (`98.4642%` fast-dropped) with exact `mod 16` four-step affine lookahead and an L1d-resident `128 KB` `15`-bit jump table (cross-checked bit-for-bit across $12.88$ billion integers against `mod 2^24`) verifies **all $1 \le n \le 2^{46} = 70{,}368{,}744{,}177{,}664$** in `1,022.27s`, proving $\max_{2 \le n < 2^{46}} \tau_{\mathrm{glide}}(n) = 712 < 1{,}150 = 25 \times 46$ and rediscovering from scratch the OEIS `A006877` $31.84$-trillion global record champion `31,835,572,457,967` at $L = 45$ ([`rust_formal_verification_report.json`](rust_formal_verification_report.json)).
+5. **Post-Horizon Cushion-Fibered MPS, Cross-Radix Complementarity, Drift-Tube Localization, & Chiral Bilinear Duality (Theorems 16–28):**
+   - Proves $> 99.596\%$ immediate pre-horizon extinction for every shell $L \ge 47$, linear preimage diameter ($\mu \equiv 1$ on $B_{29}$), $120$-bit Dirichlet–MPS post-horizon resolvent (`RMS = 3.27e-17`), ultrametric–Archimedean cross-radix uncertainty $R_{\mathrm{wrap}} \cdot 2^j \ge 3^{m-b}$, unconditional annihilation of **$\ge 69{,}189$ initial post-horizon valuation shells** ($\mu_{\mathrm{cut}} = 0.230$, plunging double-exponentially as $\exp(-c \cdot 2^{L/14.3})$ for $L \ge 270$), **Asymmetric Sub-Gaussian Drift-Tube Localization** (confining all deep-shell mass to a $3$-bit conditional altitude sandwich around $L + 0.20752(S - M)$ up to $< 0.044 e^{-A}$), **Chiral Post-Horizon Mirror Duality** ($B_3(x_-) \equiv B_3(x_+)$ and deep-shell pointwise bilinear $L^1$ lower bound $\ge 17 - 10^{-782}$), and **Exact Left-Eigenvector Scalar Sub-Gaussian Base-$3$ Carry-Charge MGF** ($\mathrm{Var}(Q_3) \equiv \frac{8}{3}W_3 - \frac{29}{12}$).
 
-![Stage 22: Cross-Radix Spectral Complementarity & Valuation-Shell Doob Duality](figures/Collatz_Stage22_CrossRadix_Complementarity_and_Frontier.png)
+![Stage 23: Exponential-Horizon High-Valuation Shell Annihilation & Double-Exponential Collapse](figures/Collatz_Stage23_17Trillion_and_Exponential_Horizon_Annihilation.png)
 
-### Exact Remaining Open Analytic Step ($L \ge 45$)
+### Exact Remaining Open Analytic Step ($L \ge 47$)
 
-By Theorem 5 and Theorem 25, for every shell $L \ge 45$, $|\mathcal{S}_L \cap B_{S_{\max}(L)}| \in \mathbb{Z}_{\ge 0}$ has main term plus its first $\ge 45{,}030$ post-horizon valuation shells unconditionally bounded by $< 10^{-4{,}214} + 10^{-782} \ll 1/4$. Proving signed cancellation $\big|\sum_{M > 0.15\, S_{\max}(L)}^{S_{\max}(L)} D_M(\mathcal{S}_L)\big| < 1/2$ across the remaining deep low-valuation shells for $L \ge 45$ (distinguishing $3n+1$ from $3n-1$ along deterministic orbits) remains open and is logically sufficient to close the 1937 Collatz Conjecture for all $n \ge 1$.
+By Theorems 5, 25, and 26, for every shell $L \ge 47$, $|\mathcal{S}_L \cap B_{S_{\max}(L)}| \in \mathbb{Z}_{\ge 0}$ has main term $< 10^{-4{,}214}$, its first $\ge 69{,}189$ post-horizon valuation shells unconditionally bounded by $< 1.1 \times 10^{-6}$, and 100% of out-of-tube phase space bounded by $< 0.044 e^{-A}$. Theorems 27 and 28 prove unconditionally that pointwise bilinear $L^1$-modulus bounds, $H = \pm 1$ cosine/sine splits, unsigned $3$-adic/Diophantine distance bounds, and single-time base-$3$ MGF bounds cannot close the remaining deep-shell signed sum $\big|\sum_{M > 0.230\, S_{\max}(L)}^{S_{\max}(L)} D_M^{\mathrm{tube}}(\mathcal{S}_L)\big| < 1/2$ without proving **multi-step deterministic cross-radix carry decorrelation** across $\Omega(W_3)$ iterates inside the critical drift tube (or bounding cumulative $2$-adic re-entry valuations across rational ghost-basin switches), which remains an open problem in analytic number theory.
 
 ---
 
@@ -52,18 +52,18 @@ make paper
 Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf`.
 
 ### 2. Run the `#![forbid(unsafe_code)]` Rust Formal Verifier
-- **Fast Algebraic & Exponential-Horizon Suites (~10s, 14 suites):**
+- **Fast Algebraic, Drift-Tube & Chiral-Mirror Suites (~10s, 17 suites):**
   ```bash
   make verify-fast
   ```
-- **Full `16/16` Suite Including All $1 \le n \le 2^{44} = 17.59\text{ Trillion}$ (~7 min on Apple Silicon):**
+- **Full `19/19` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
   ```bash
   make verify-full
   ```
   Writes certified machine output to [`rust_formal_verification_report.json`](rust_formal_verification_report.json).
 
-### 3. Arbitrary-Precision & Tensor-Network Audit Scripts (Stages 1–23)
-All standalone Python experiment drivers (`run_collatz_horizon_lab.py`, `exp4_*.py` … `exp23_*.py`) use relative repository paths and output JSON certificates (`stage4_*.json` … `stage23_*.json`) and publication figures in [`figures/`](figures/).
+### 3. Zenodo Archival DOI Readiness
+[`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json) are pre-configured at the repository root so toggling `EPAGOGE/collatz-horizon-lab` in Zenodo's GitHub integration and publishing a GitHub Release automatically mints an immutable archival DOI.
 
 ---
 
@@ -71,4 +71,4 @@ All standalone Python experiment drivers (`run_collatz_horizon_lab.py`, `exp4_*.
 
 Copyright © 2026 **Justin T. Hill · EPAGOGE Research**.
 - **Software, Zero-`unsafe` Rust Verifier & Audit Scripts (`rust-verifier/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
-- **Monograph v9, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
+- **Monograph v10, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).

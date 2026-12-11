@@ -14,13 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Check all 16 test suites (#![forbid(unsafe_code)])
+      - name: Check all 19 test suites (#![forbid(unsafe_code)])
         run: cargo check --manifest-path rust-verifier/Cargo.toml --tests
-      - name: Run fast algebraic & exponential-horizon theorem suites
+      - name: Run fast algebraic, drift-tube & chiral-mirror theorem suites
         run: make verify-fast
 
   build-paper:
-    name: Build Monograph v9 & Technical Note PDFs
+    name: Build Monograph v10 & Technical Note PDFs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,10 +33,10 @@ jobs:
             texlive-latex-extra \
             texlive-fonts-recommended \
             cm-super
-      - name: Compile Monograph v9 & Companion Technical Note
+      - name: Compile Monograph v10 & Companion Technical Note
         run: make paper
       - name: Upload Compiled PDFs
         uses: actions/upload-artifact@v4
         with:
-          name: collatz-monograph-v9-pdfs
+          name: collatz-monograph-v10-pdfs
           path: paper/*.pdf
