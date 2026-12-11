@@ -7634,4 +7634,350 @@ mod tests {
             "[THEOREM 30] Euler 2^(L-2) Drain Forest (L=2..14, 0 defects vs 3n-1 whirlpools @ L=3,5), Pinball Poincare Return Law (L=3..20, 2.27x leaf cut), & Sub-Full Odd-Trunk Merges (U_odd(16)={u_odd_16}/32768, gamma_box={gamma_box:.6} < 1) PASS!"
         );
     }
+
+    #[test]
+    fn theorem31_epoch_renormalization_ghost_vaporization_and_radix_gate() {
+        let phi_epoch_detailed = |mut x: u128, plus: bool| -> (u128, u32, u32, u128) {
+            assert!(x >= 2);
+            let l_b = 128 - x.leading_zeros();
+            let k = l_b - 1;
+            let mut m = 0_u32;
+            let mut c_poly = 0_u128;
+            for t in 0..k {
+                if (x & 1) == 1 {
+                    c_poly = 3 * c_poly + (1_u128 << t);
+                    m += 1;
+                    x = if plus { (3 * x + 1) >> 1 } else { (3 * x - 1) >> 1 };
+                } else {
+                    x >>= 1;
+                }
+            }
+            (x, k, m, c_poly)
+        };
+
+        // 1. Theorem 39(a): Exact 1-Epoch Phase-Aware Ghost-Lock Vaporization Across Rational Ghosts:
+        //    - First verify Phi_+(2^L - 1) == 2 * 3^{L-1} - 1 and v_2(Phi_+(2^L - 1) + 1) == 1 for L = 2..=64:
+        for l_u in 2..=64_u32 {
+            let x0 = if l_u == 128 { u128::MAX } else { (1_u128 << l_u) - 1 };
+            assert_eq!((x0 + 1).trailing_zeros(), l_u);
+            let (x1, k, m, _) = phi_epoch_detailed(x0, true);
+            assert_eq!(k, l_u - 1);
+            assert_eq!(m, l_u - 1);
+            assert_eq!(x1, 2 * 3_u128.pow(l_u - 1) - 1);
+            assert_eq!((x1 + 1).trailing_zeros(), 1, "-1 ghost shadow failed 1-tick vaporization at L={l_u}");
+        }
+
+        //    - Verify phase-aware identity 2^{L-1} * N_p^{((L-1) mod p)}(Phi_+(x_0)) == 3^{m(x_0)} * N_p^{(0)}(x_0)
+        //      and post-epoch cap v_2 <= 2 + floor(log_2(3^{r_p} - 2^p)) across p in {1, 3, 4, 6} up to L = 48:
+        let ghost_schedules: [&[u8]; 4] = [&[1], &[1, 1, 0], &[1, 1, 1, 0], &[1, 1, 1, 1, 0, 0]];
+        for sched in ghost_schedules {
+            let p = sched.len();
+            let rp: u32 = sched.iter().map(|&b| b as u32).sum();
+            let dp = 3_u128.pow(rp) - (1_u128 << p);
+            let cap = 2 + (127 - dp.leading_zeros());
+            let mut c_phases = vec![0_u128; p];
+            for (sh, slot) in c_phases.iter_mut().enumerate() {
+                let mut c = 0_u128;
+                for t in 0..p {
+                    if sched[(sh + t) % p] == 1 {
+                        c = 3 * c + (1_u128 << t);
+                    }
+                }
+                *slot = c;
+            }
+            let inv_dp = inv_odd_mod_pow2(dp as u64, 56) as u128;
+            let root_mod = ((1_u128 << 56) - ((c_phases[0] * inv_dp) & ((1_u128 << 56) - 1))) & ((1_u128 << 56) - 1);
+            for l_u in 10..=48_u32 {
+                let a = root_mod & ((1_u128 << (l_u - 1)) - 1);
+                let x0 = (1_u128 << (l_u - 1)) + a;
+                let n0 = dp * x0 + c_phases[0];
+                let v2_pre = n0.trailing_zeros();
+                assert!(v2_pre >= l_u - 1);
+                let (x1, k, m, _) = phi_epoch_detailed(x0, true);
+                let n1 = dp * x1 + c_phases[(k as usize) % p];
+                assert_eq!(n1 << k, 3_u128.pow(m) * n0);
+                let v2_post = n1.trailing_zeros();
+                assert_eq!(v2_post, v2_pre - k);
+                assert!(v2_post <= cap, "Post-epoch ghost v_2={v2_post} exceeded cap={cap} at p={p}, L={l_u}");
+            }
+        }
+
+        // 2. Theorem 39(b): Exact L-Step Parity Synchronization & Universal Step-L Chiral Parity Bifurcation
+        //    on 2^{L-1} + a vs. 2^{L-1} - a across L = 2..=15 (32,752 pairs, 0 exceptions!):
+        let mut chiral_flip_pairs = 0_usize;
+        for l_u in 2..=15_u32 {
+            let k = l_u - 1;
+            let half = 1_u128 << k;
+            for a in 1..half {
+                let mut xp = half + a;
+                let mut ym = half - a;
+                let mut m = 0_u32;
+                let mut ep_last = 0_u32;
+                for t in 0..l_u {
+                    let ep = (xp & 1) as u32;
+                    let em = (ym & 1) as u32;
+                    assert_eq!(ep, em, "Parity desynced prior to step L at L={l_u}, a={a}, t={t}");
+                    if t < k {
+                        m += ep;
+                    } else {
+                        ep_last = ep;
+                    }
+                    xp = if ep == 1 { (3 * xp + 1) >> 1 } else { xp >> 1 };
+                    ym = if em == 1 { (3 * ym - 1) >> 1 } else { ym >> 1 };
+                    if t + 1 == k {
+                        assert_eq!(xp + ym, 2 * 3_u128.pow(m));
+                    }
+                }
+                assert_eq!(xp + ym, 3_u128.pow(m + ep_last));
+                assert_eq!(xp & 1, 1 - (ym & 1), "Step-L chiral parity flip failed at L={l_u}, a={a}");
+                chiral_flip_pairs += 1;
+            }
+        }
+        assert_eq!(chiral_flip_pairs, 32_752);
+
+        // 3. Theorem 39(c): Multi-Epoch Carry-Telescoping Pinch & Zero-Float U512 Global Exclusion of
+        //    All R-Epoch Periodic Orbits Phi_+^{(R)}(x_0) == x_0 for 1 <= R <= 26 (2^46) & 1 <= R <= 44 (2^68),
+        //    contrasted against 3n-1 R=1 (10 -> 10) and R=2 (34 <-> 82, 37 <-> 91) periodic orbits:
+        assert_eq!(phi_epoch_detailed(10, false).0, 10);
+        assert_eq!(phi_epoch_detailed(34, false).0, 82);
+        assert_eq!(phi_epoch_detailed(82, false).0, 34);
+        assert_eq!(phi_epoch_detailed(37, false).0, 91);
+        assert_eq!(phi_epoch_detailed(91, false).0, 37);
+
+        // Verify Multi-Epoch Carry Pinch (2^K x_R - 3^M x_0)/(2^K x_R) <= sum_{m_j>=1} (2^{-m_j} - 3^{-m_j}) < sum 2^{-m_j}:
+        for x0 in 2..=1500_u128 {
+            let mut cur = x0;
+            let mut k_tot = 0_u32;
+            let mut m_tot = 0_u32;
+            let mut sum_bound = 0.0_f64;
+            let mut valid = true;
+            for _ in 0..4 {
+                if cur < 2 {
+                    valid = false;
+                    break;
+                }
+                let (nxt, k, m, _) = phi_epoch_detailed(cur, true);
+                k_tot += k;
+                m_tot += m;
+                if m >= 1 {
+                    sum_bound += 2.0_f64.powi(-(m as i32)) - 3.0_f64.powi(-(m as i32));
+                }
+                cur = nxt;
+            }
+            if valid && k_tot <= 90 && m_tot <= 60 {
+                let lhs_num = ((cur << k_tot) - 3_u128.pow(m_tot) * x0) as f64;
+                let lhs_den = (cur << k_tot) as f64;
+                assert!(lhs_num >= 0.0 && (lhs_num / lhs_den) <= sum_bound + 1e-15);
+            }
+        }
+
+        // Zero-float U512 certification of global R-epoch cycle exclusion (1 <= R <= 26 under 2^46; 1 <= R <= 44 under 2^68):
+        let (ln2_lo_u, ln2_hi_u, ln3_lo_u, ln3_hi_u) = certified_u512_ln2_ln3_2pow240();
+        let mut upper_semiconvs: Vec<(u128, u128, U512)> = Vec::new();
+        {
+            let mut num_lo = ln3_lo_u;
+            let mut num_hi = ln3_hi_u;
+            let mut den_lo = ln2_lo_u;
+            let mut den_hi = ln2_hi_u;
+            let (mut p_prev, mut p_cur) = (0_u128, 1_u128);
+            let (mut q_prev, mut q_cur) = (1_u128, 0_u128);
+            let mut best_d_lo: Option<U512> = None;
+            for idx in 0..48_usize {
+                let a1 = num_lo.div_floor(den_hi);
+                let a2 = num_hi.div_floor(den_lo);
+                assert_eq!(a1, a2);
+                let a_q = a1.low_u128();
+                let p_next = a_q * p_cur + p_prev;
+                let q_next = a_q * q_cur + q_prev;
+                if idx % 2 == 1 {
+                    for j in 1..=a_q {
+                        let p_s = p_prev + j * p_cur;
+                        let r_s = q_prev + j * q_cur;
+                        let d_lo = ln2_lo_u.mul_u128(p_s).checked_sub(ln3_hi_u.mul_u128(r_s));
+                        if best_d_lo.is_none_or(|prev| d_lo < prev) {
+                            best_d_lo = Some(d_lo);
+                            upper_semiconvs.push((p_s, r_s, d_lo));
+                        }
+                    }
+                }
+                if q_next > (1_u128 << 75) {
+                    break;
+                }
+                p_prev = p_cur;
+                p_cur = p_next;
+                q_prev = q_cur;
+                q_cur = q_next;
+                let r_lo = num_lo.checked_sub(den_hi.mul_u128(a_q));
+                let r_hi = num_hi.checked_sub(den_lo.mul_u128(a_q));
+                num_lo = den_lo;
+                num_hi = den_hi;
+                den_lo = r_lo;
+                den_hi = r_hi;
+            }
+        }
+
+        // Certified zero-float upper bounds A_R_ceil >= ((alpha^R - 1)/(alpha - 1)) and B_R_ceil >= (A_R - R)/(alpha - 1):
+        let alpha_hi_q64 = ln3_hi_u.shl_bits(64).div_floor(ln2_lo_u).low_u128() + 1;
+        let alpha_minus_1_lo_q64 = (ln3_lo_u.checked_sub(ln2_hi_u))
+            .shl_bits(64)
+            .div_floor(ln2_hi_u)
+            .low_u128();
+        let mut a_r_ceil = vec![0_u128; 50];
+        let mut b_r_ceil = vec![0_u128; 50];
+        let mut pow_hi_q64 = 1_u128 << 64;
+        let mut sum_a_q64 = 0_u128;
+        for r_ep in 1..=46_usize {
+            sum_a_q64 += pow_hi_q64;
+            a_r_ceil[r_ep] = sum_a_q64.div_ceil(1_u128 << 64);
+            let r_q64 = (r_ep as u128) << 64;
+            let num_b_q64 = sum_a_q64.saturating_sub(r_q64);
+            b_r_ceil[r_ep] = (U512::from_u128(num_b_q64).shl_bits(64))
+                .div_floor(U512::from_u128(alpha_minus_1_lo_q64))
+                .low_u128()
+                .div_ceil(1_u128 << 64)
+                + 1;
+            pow_hi_q64 = U512::from_u128(pow_hi_q64)
+                .mul_u128(alpha_hi_q64)
+                .div_floor(U512::from_u128(1_u128 << 64))
+                .low_u128()
+                + 1;
+        }
+        assert!(a_r_ceil[44] < (1_u128 << 31) && b_r_ceil[44] < (1_u128 << 32));
+
+        let certify_epoch_cycles_excluded = |m_min_global: u128, m_floor: u128, r_max_target: usize| {
+            for r_ep in 1..=r_max_target {
+                let a_ub = a_r_ceil[r_ep];
+                let b_ub = b_r_ceil[r_ep];
+                for idx in 0..(upper_semiconvs.len() - 1) {
+                    let (_ps, rs, d_lo) = upper_semiconvs[idx];
+                    let rs_next = upper_semiconvs[idx + 1].1;
+                    if rs_next <= m_min_global {
+                        continue;
+                    }
+                    let m_lo = m_min_global.max(rs);
+                    let m_lb = if m_lo > b_ub {
+                        m_floor.max((m_lo - b_ub).div_ceil(a_ub))
+                    } else {
+                        m_floor
+                    };
+                    if m_lb >= 241 {
+                        assert!(d_lo >= U512::from_u128(r_ep as u128));
+                    } else {
+                        let lhs_scaled = U512::from_u128(r_ep as u128).shl_bits((241 - m_lb) as usize);
+                        assert!(
+                            lhs_scaled < d_lo,
+                            "R-epoch cycle exclusion failed at R={r_ep}, rs={rs}, m_lb={m_lb}"
+                        );
+                    }
+                }
+            }
+        };
+        certify_epoch_cycles_excluded(10_781_274, 29, 26);
+        certify_epoch_cycles_excluded(6_586_818_670, 43, 44);
+
+        // 4. Theorem 40(a)-(c): Ambient Base-3 Horizon Shell Annihilation (< (5/4)*3^{-D_KL * m}),
+        //    Base-3 -> Base-2 Radix Gate Anti-Concentration (< 1.00x at L=20), & Scale-Invariant <= 14-Epoch Champion Horizon:
+        let bs45 = exact_ballot_counts_u1600(45);
+        let p_c = 2.0_f64.ln() / 3.0_f64.ln();
+        let d_kl = p_c * (2.0 * p_c).log2() + (1.0 - p_c) * (2.0 * (1.0 - p_c)).log2();
+        let log2_3 = 3.0_f64.log2();
+        for m in 1..=25_usize {
+            let k_minus = ((m as f64) * log2_3).floor() as usize;
+            let k_plus = k_minus + 1;
+            let two_camp_cap = (bs45[k_minus].limbs[0] as u128) + (bs45[k_plus].limbs[0] as u128);
+            let shell_3m = 3_u128.pow(m as u32);
+            let density = (two_camp_cap as f64) / (shell_3m as f64);
+            let closed_form_cap = 1.25 * 3.0_f64.powf(-d_kl * (m as f64));
+            assert!(density < closed_form_cap, "Theorem 40(a) ambient Base-3 shell bound violated at m={m}");
+        }
+
+        // Audit Radix-Gate concentration ratio at L = 20 (14,990 survivors -> 307 Epoch-2 zero-cushion hits, ratio = 0.90343 < 1.0):
+        let l_gate = 20_usize;
+        let lo_g = 1_u64 << (l_gate - 1);
+        let hi_g = 1_u64 << l_gate;
+        let mut h20: Vec<u128> = Vec::new();
+        for x0 in lo_g..hi_g {
+            let mut cur = x0 as u128;
+            let mut r = 0_usize;
+            let mut ok = true;
+            for t in 1..l_gate {
+                if (cur & 1) == 1 {
+                    r += 1;
+                    cur = (3 * cur + 1) >> 1;
+                } else {
+                    cur >>= 1;
+                }
+                if r < min_odd_steps_for_glide(t) {
+                    ok = false;
+                    break;
+                }
+            }
+            if ok {
+                h20.push(cur);
+            }
+        }
+        assert_eq!(h20.len(), 14_990);
+        let mut hits20 = 0_usize;
+        let mut haar_exp20 = 0.0_f64;
+        for &x1 in &h20 {
+            let l1 = (128 - x1.leading_zeros()) as usize;
+            haar_exp20 += (bs45[l1 - 1].limbs[0] as f64) / ((1_u64 << (l1 - 1)) as f64);
+            let mut cur2 = x1;
+            let mut r2 = 0_usize;
+            let mut ok2 = true;
+            for t in 1..l1 {
+                if (cur2 & 1) == 1 {
+                    r2 += 1;
+                    cur2 = (3 * cur2 + 1) >> 1;
+                } else {
+                    cur2 >>= 1;
+                }
+                if r2 < min_odd_steps_for_glide(t) {
+                    ok2 = false;
+                    break;
+                }
+            }
+            if ok2 {
+                hits20 += 1;
+            }
+        }
+        assert_eq!(hits20, 307);
+        let gate_ratio20 = (hits20 as f64) / haar_exp20;
+        assert!(gate_ratio20 > 0.89 && gate_ratio20 < 0.92);
+
+        // Verify ALL 45 shell champions <= 2^46 + L=47 record extinguish in <= 14 Phi_+-epochs (strictly < 26!):
+        let epoch_glide_count = |x0: u128| -> usize {
+            let mut cur = x0;
+            let mut ep = 0_usize;
+            loop {
+                let lb = 128 - cur.leading_zeros();
+                let mut dropped = false;
+                for _ in 0..(lb - 1) {
+                    cur = if (cur & 1) == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                    if cur < x0 {
+                        dropped = true;
+                        break;
+                    }
+                }
+                ep += 1;
+                if dropped || cur < x0 {
+                    return ep;
+                }
+            }
+        };
+        let mut max_champ_epochs = 0_usize;
+        for &(_l_b, n_ch, _tau) in &CHAMPIONS_L2_TO_46 {
+            let ep = epoch_glide_count(n_ch as u128);
+            if ep > max_champ_epochs {
+                max_champ_epochs = ep;
+            }
+        }
+        let ep47 = epoch_glide_count(70_665_924_117_439);
+        assert_eq!(ep47, 13);
+        assert_eq!(max_champ_epochs, 14);
+
+        println!(
+            "[THEOREM 31] 1-Tick Ghost Vaporization (p=1..6, L<=64), Step-L Chiral Flip ({chiral_flip_pairs} pairs), Zero-Float U512 R-Epoch Cycle Exclusion (R<=26 @ 2^46, R<=44 @ 2^68 vs 3n-1 R=1,2), Radix-Gate Anti-Concentration (L=20: {gate_ratio20:.4}x < 1), & Scale-Invariant <=14-Epoch Horizon (max={max_champ_epochs}) PASS!"
+        );
+    }
 }

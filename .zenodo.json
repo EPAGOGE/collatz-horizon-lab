@@ -1,16 +1,16 @@
 {
-  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v15 & Zero-Unsafe Rust Formal Verification Suite)",
+  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v16 & Zero-Unsafe Rust Formal Verification Suite)",
   "upload_type": "publication",
   "publication_type": "monograph",
   "publication_date": "2026-12-11",
-  "version": "15.0.0",
+  "version": "16.0.0",
   "creators": [
     {
       "name": "Hill, Justin T.",
       "affiliation": "EPAGOGE Research"
     }
   ],
-  "description": "Thirty-eight machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, Multi-Step Cross-Radix Shtuka-Riesz Telescoping, Polynomial-Time 3-Adic Survivor Automatons, Single-Shell Distinct-Pair Chiral Interferometry, SL_2(Z) 51-Circuit Cycle Exclusion, Moreau-Necklace Feedback-Arc-Set Phase Boundaries, Empty-Sky 4-Axiom Pair-Extinction Solvers, Pinball Poincare River-Trunk Coalescence, and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (29/29 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
+  "description": "Forty machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, Multi-Step Cross-Radix Shtuka-Riesz Telescoping, Polynomial-Time 3-Adic Survivor Automatons, Single-Shell Distinct-Pair Chiral Interferometry, SL_2(Z) 51-Circuit Cycle Exclusion, Moreau-Necklace Feedback-Arc-Set Phase Boundaries, Empty-Sky 4-Axiom Pair-Extinction Solvers, Pinball Poincare River-Trunk Coalescence, Intrinsic Binary-Fuel Epoch Renormalization & Base-3 to Base-2 Radix-Transmutation Gate Transversality, and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (30/30 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
   "access_right": "open",
   "license": "Apache-2.0",
   "keywords": [
