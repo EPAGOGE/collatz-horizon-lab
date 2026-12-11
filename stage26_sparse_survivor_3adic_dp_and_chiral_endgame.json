@@ -1,0 +1,17 @@
+{
+  "stage": 26,
+  "elapsed_secs": 1.8114,
+  "theorem32_3adic_survivor_dp": {
+    "max_L_evaluated_exact": 600,
+    "b_tested": 3,
+    "L600_tv_from_uniform_unit_haar": 0.368203,
+    "L600_cushion20_tv_from_local_renewal": 0.00146696
+  },
+  "theorem33_shared_mantissa_endgame": {
+    "L_demo": 16,
+    "weyl_d_half_L_at_L22": 0.020267,
+    "extinction_step_3n_plus_1": 136,
+    "pinned_survivors_3n_minus_1_at_S320": 3
+  },
+  "figure_path": "figures/Collatz_Stage26_Sparse_Survivor_3Adic_DP_and_Chiral_Endgame.png"
+}

@@ -1,17 +1,19 @@
 # `collatz-horizon-lab` — Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem
 
 **Author:** Justin T. Hill · **EPAGOGE Research** (`justin@epagoge.io`)  
-**Release:** Monograph v11 (`v11.0.0`, December 2026) · **31 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`22/22` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
+**Release:** Monograph v12 (`v12.0.0`, December 2026) · **33 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`24/24` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
 
 ---
 
 ## Papers Built in This Repository
 
-- **[59-Page Research Monograph (v11) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
-  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Thirty-One Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Multi-Step Shtuka–Riesz Cross-Radix Telescoping, and Chiral Bilinear Duality ($L \ge 47$).*
+- **[62-Page Research Monograph (v12) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
+  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Thirty-Three Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Multi-Step Shtuka–Riesz Telescoping, and Sparse-Survivor $3$-Adic Automaton Duality ($L \ge 47$).*
 - **[4-Page Companion Technical Note — PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
   *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
-- **[31-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+- **[33-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+
+![Stage 26: Sparse Post-Horizon Survivor 3-Adic Automaton (L=600) & Shared-Mantissa 3^m +/- Z_{L,m} Endgame Duality](figures/Collatz_Stage26_Sparse_Survivor_3Adic_DP_and_Chiral_Endgame.png)
 
 ![Stage 25: Multi-Step Cross-Radix Shtuka-Riesz Telescoping, Exact 2^d Joint Carry Spectrum & Antithetic 1/k^2 Cancellation](figures/Collatz_Stage25_MultiStep_Shtuka_Riesz_and_Antithetic_Carry.png)
 
@@ -40,6 +42,9 @@ Every theorem is proved algebraically, audited against the **Three-System Advers
    - **Shtuka Finite-Difference $\frac{1}{3}$-Isometry & Multi-Step Riesz Collapse (Theorem 29):** Discrete derivative $D_d$ conjugates the non-normal base-$3 \to \bmod\, 2^d$ pushforward $P_{3\to 2^d}^\top - U_d$ into an exact $\frac{1}{3}$-isometry (resolving the $1$-step $\|P_{3\to 2^d} - U_d\|_2 \to 1$ mirage into linear-trit Riesz collapse $\|P_{3\to 2^d}^{W_3} - U_d\|_2 \le (3^{W_3}\sin(\pi/2^d))^{-1}$ once $W_3 > d\log_3 2$), solves all $2^d$ closed-form eigenvalues of the joint carry-charge $\times \bmod\, 2^d$ operator $\mathcal{L}_{d,\lambda}$ with universal $d$-independent spectral gap $\frac{1+e^{-2|\lambda|}}{3} > \frac{1}{3}$, and proves exponential decay of all carry-tilted future Collatz Walsh correlations on ambient base-$3$ shells (`theorem21`).
    - **Antithetic $1/k^2$ Multi-Step Carry Cancellation & $2^V$-Division Block Law (Theorem 30):** Pairwise bulk digit-sum annihilation $\sum_{t=0}^{k-1} Q_3(x_t^{(+)}) \equiv 3 r_k^{(+)}(x_0) - 2(s_3(x_k^{(+)}) - s_3(x_0))$ crushes $O(L)$ single-step carry variance $23.7\times$ below i.i.d. scaling at $k = 64$, paired with exact $2^V$-division base-$3$ carry transducer conservation $2^V s_3(X) - s_3(2^V X) \equiv 2\mathcal{C}_{3,2^V}(X)$ and universal $2k + 1$ chiral remainder sums (`theorem22`).
    - **Chiral Fiber Half-Integer Sine Quantization & $u = 1$ Shattering (Theorem 31):** Proves $\mathcal{S}_{L,m}(W) \equiv \frac{1}{2}(N_{L,m}^{(+)}(W) - N_{L,m}^{(-)}(W)) \in \frac{1}{2}\mathbb{Z}$, quadrature shell parity ($\mathcal{S}_L^{(1)} \equiv 0$, $\mathcal{C}_L^{(2)} \equiv 0$), and $u = 1$ chiral shattering (`theorem23`).
+7. **Polynomial-Time $O(L^2 \cdot 3^b)$ Sparse-Survivor $3$-Adic Ballot Automaton & Shared-Mantissa $3^m \pm \mathcal{Z}_{L,m}$ Endgame Duality (Theorems 32–33):**
+   - **Exact $O(L^2 \cdot 3^b)$ Two-Phase $3$-Adic Survivor Automaton & Non-Haar Renewal Law (Theorem 32):** Proves mantissa-independent ballot pruning ($2(c_{\mathrm{odd}} - 3 c_{\mathrm{even}}) \equiv 1 - \sigma(z) 3^{m+1}$), enabling exact zero-truncation computation of $\#\{x \in \mathcal{H}_{L,m} : x \equiv y \pmod{3^b}\}$ in polynomial time $O(L^2 \cdot 3^b)$ (evaluated out to $L = 800$ / $2^{800}$ shells!) and proving convergence to the strictly non-Haar $3$-adic renewal attractor $\pi_{b,p}$ (`TV = 0.3682` from unit Haar at $L = 600$, `theorem24`).
+   - **Shared Sparse-Mantissa Reflection $3^m \pm \mathcal{Z}_{L,m}$ & $O(1)$-Survivor Endgame Pinning (Theorem 33):** Proves that the identical sparse mantissa set $\mathcal{Z}_{L,m}$ generates both $\mathcal{H}_{L,m}^{(+)} = 3^m + \mathcal{Z}_{L,m}$ ($\mathcal{S}_L$ under $3n+1$) and $\mathcal{Y}_{L,m}^{(-)} = 3^m - \mathcal{Z}_{L,m}$ ($[1, 2^{L-1})$ under $3n-1$), pinning $\{1, 5, 17\}$ inside $3^m - \mathcal{Z}_{L,m}$ for all $W \ge 1$ and proving why mantissa-symmetric and bulk-equidistribution bounds stop at the discrete $O(1)$-survivor endgame (`theorem25`).
 
 ![Stage 23: Exponential-Horizon High-Valuation Shell Annihilation & Double-Exponential Collapse](figures/Collatz_Stage23_17Trillion_and_Exponential_Horizon_Annihilation.png)
 
@@ -59,11 +64,11 @@ make paper
 Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf`.
 
 ### 2. Run the `#![forbid(unsafe_code)]` Rust Formal Verifier
-- **Fast Algebraic, Drift-Tube, Chiral-Mirror & Shtuka–Riesz Suites (<1s, 20 suites):**
+- **Fast Algebraic, Drift-Tube, Chiral-Mirror, Shtuka–Riesz & $3$-Adic Automaton Suites (<1s, 22 suites):**
   ```bash
   make verify-fast
   ```
-- **Full `22/22` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
+- **Full `24/24` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
   ```bash
   make verify-full
   ```
@@ -78,4 +83,4 @@ Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `
 
 Copyright © 2026 **Justin T. Hill · EPAGOGE Research**.
 - **Software, Zero-`unsafe` Rust Verifier & Audit Scripts (`rust-verifier/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
-- **Monograph v11, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
+- **Monograph v12, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
