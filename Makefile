@@ -25,7 +25,7 @@ verify-check:
 
 verify-fast:
 	$(CARGO) test --manifest-path rust-verifier/Cargo.toml --release -- \
-		--nocapture --skip theorem5_and_6 --skip theorem7_item2
+		--nocapture --skip theorem6_self_contained --skip theorem7_item2
 
 verify-full:
 	$(CARGO) test --manifest-path rust-verifier/Cargo.toml --release -- \

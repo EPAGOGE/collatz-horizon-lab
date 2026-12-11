@@ -7,6 +7,7 @@ __pycache__/
 
 # Rust build artifacts & compiled binaries
 rust-verifier/target/
+rust-verifier/Cargo.lock
 rust-verifier/collatz_rust_verifier
 
 # LaTeX intermediate files (keep compiled PDFs in paper/)

@@ -19,31 +19,29 @@ pub fn inv_odd_mod_pow2(a: u64, bits: u32) -> u64 {
 }
 
 /// Minimum odd steps required at compressed parity step `t >= 1` so that `3^r >= 2^t`.
-/// Uses exact `u128` / log2 comparison verified against exact powers for `t <= 80`.
+/// Certified in pure zero-floating-point 30-digit integer interval arithmetic (`1 <= t <= 300_000_000`).
 #[must_use]
 pub fn min_odd_steps_for_glide(t: usize) -> usize {
-    if t == 0 {
-        return 0;
-    }
-    let log2_3 = 3.0_f64.log2();
-    let mut r = ((t as f64) / log2_3 - 1e-12).ceil() as usize;
-    if t <= 79 {
-        // Exact integer power verification for 3^r >= 2^t (3^79 < 2^126 < u128::MAX):
-        while r > 0 && 3_u128.pow((r - 1) as u32) >= (1_u128 << t) {
-            r -= 1;
-        }
-        while 3_u128.pow(r as u32) < (1_u128 << t) {
-            r += 1;
-        }
-    }
-    r
+    min_odd_steps_for_glide_certified(t)
 }
 
 /// Symmetric Jacobi eigensolver + independent Weyl eigenvalue perturbation certifier
 /// (`#![forbid(unsafe_code)]` standalone port of `ide-kai::certify_sym_min_eig_weyl`).
 #[must_use]
 pub fn certify_sym_min_eig_weyl(n: usize, sym_mat: &[f64]) -> (f64, f64) {
+    assert!(n >= 1, "certify_sym_min_eig_weyl requires n >= 1");
     assert_eq!(sym_mat.len(), n * n);
+    for i in 0..n {
+        assert!(sym_mat[i * n + i].is_finite(), "sym_mat diagonal must be finite");
+        for j in (i + 1)..n {
+            let aij = sym_mat[i * n + j];
+            let aji = sym_mat[j * n + i];
+            assert!(
+                aij.is_finite() && aji.is_finite() && (aij - aji).abs() <= 1e-12 * (1.0 + aij.abs()),
+                "certify_sym_min_eig_weyl requires a symmetric matrix: sym_mat[{i},{j}]={aij} != sym_mat[{j},{i}]={aji}"
+            );
+        }
+    }
     let mut a = sym_mat.to_vec();
     let mut q = vec![0.0_f64; n * n];
     for i in 0..n {
@@ -126,8 +124,15 @@ pub fn certify_sym_min_eig_weyl(n: usize, sym_mat: &[f64]) -> (f64, f64) {
     }
     let orth_err = orth_sq.sqrt();
     let recon_err = recon_sq.sqrt();
-    let certified_lower = (min_eig - recon_err) / (1.0 + orth_err);
+    assert!(
+        orth_err < 1.0,
+        "Jacobi eigenvector matrix failed orthogonality: orth_err={orth_err}"
+    );
+    // Rigorous Rayleigh-Ostrowski lower bound: for any ||x||_2 = 1, 1 - orth_err <= ||Q^T x||_2^2 <= 1 + orth_err,
+    // so x^T Q diag(evals) Q^T x >= min_eig * ||Q^T x||_2^2 >= min_eig - |min_eig| * orth_err,
+    // and x^T sym_mat x >= min_eig - (recon_err + |min_eig| * orth_err).
     let margin = recon_err + min_eig.abs() * orth_err;
+    let certified_lower = min_eig - margin;
     (certified_lower, margin)
 }
 
@@ -288,7 +293,7 @@ pub fn run_symbolic_2adic_dominance_sieve(k: u32) -> (u64, u64) {
         .map(|p| p.get())
         .unwrap_or(4)
         .min(16) as u64;
-    let chunk = (n_odd + n_threads - 1) / n_threads;
+    let chunk = n_odd.div_ceil(n_threads);
 
     let certified = std::thread::scope(|s| {
         let mut handles = Vec::with_capacity(n_threads as usize);
@@ -501,8 +506,8 @@ impl U1600 {
         assert!(bit_pos < 2560);
         let limb_idx = bit_pos / 64;
         let bit_idx = bit_pos % 64;
-        for i in (limb_idx + 1)..40 {
-            if self.limbs[i] != 0 {
+        for &limb in &self.limbs[(limb_idx + 1)..40] {
+            if limb != 0 {
                 return false;
             }
         }
@@ -542,20 +547,29 @@ impl U1600 {
 }
 
 /// Pure-integer (`ZERO` floating-point) certified `r_min(t) = ceil(t * ln(2) / ln(3))`
-/// so that `3^{r_min(t) - 1} < 2^t <= 3^{r_min(t)}` for all `1 <= t <= 1_000_000`.
+/// so that `3^{r_min(t) - 1} < 2^t <= 3^{r_min(t)}` for all `1 <= t <= 300_000_000`.
 #[must_use]
 pub fn min_odd_steps_for_glide_certified(t: usize) -> usize {
     if t == 0 {
         return 0;
     }
-    let (_scale, ln2_lo, ln2_hi, ln3_lo, ln3_hi) = certified_ln2_ln3_intervals_1e30();
-    let t_i = t as i128;
-    let mut r = (t_i * ln2_lo) / ln3_hi;
-    while r * ln3_hi < t_i * ln2_lo {
+    let (_scale, ln2_lo_i, ln2_hi_i, ln3_lo_i, ln3_hi_i) = certified_ln2_ln3_intervals_1e30();
+    let (ln2_lo, ln2_hi, ln3_lo, ln3_hi) = (
+        ln2_lo_i as u128,
+        ln2_hi_i as u128,
+        ln3_lo_i as u128,
+        ln3_hi_i as u128,
+    );
+    let t_u = t as u128;
+    let t_ln2_lo = t_u.checked_mul(ln2_lo).expect("t * ln2_lo overflow in u128");
+    let t_ln2_hi = t_u.checked_mul(ln2_hi).expect("t * ln2_hi overflow in u128");
+    let mut r = t_ln2_lo / ln3_hi;
+    while r.checked_mul(ln3_hi).expect("r * ln3_hi overflow in u128") < t_ln2_lo {
         r += 1;
     }
     assert!(
-        (r - 1) * ln3_hi < t_i * ln2_lo && r * ln3_lo > t_i * ln2_hi,
+        (r - 1).checked_mul(ln3_hi).unwrap() < t_ln2_lo
+            && r.checked_mul(ln3_lo).unwrap() > t_ln2_hi,
         "Ambiguous interval for r_min({t})"
     );
     r as usize
@@ -694,7 +708,7 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
             }
         } else {
             let total_direct_odds = ((direct_top - 1) / 2) as usize;
-            let chunk_odds = (total_direct_odds + n_threads_usize - 1) / n_threads_usize;
+            let chunk_odds = total_direct_odds.div_ceil(n_threads_usize);
             let direct_res: Vec<(Vec<u32>, Vec<u64>)> = std::thread::scope(|s| {
                 let mut handles = Vec::with_capacity(n_threads_usize);
                 for tid in 0..n_threads_usize {
@@ -738,7 +752,7 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
     // Build L2-cache-resident 384 KB 16-bit (`mod 65536`) multi-step Syracuse jump booster `(a16, b16, min_a16)`
     // for all 32,768 odd residues `u = 2 * idx + 1`:
     let mut jump16 = vec![(0_u32, 0_u32, 0_u32); 32768];
-    for idx in 0..32768_usize {
+    for (idx, slot) in jump16.iter_mut().enumerate() {
         let u = (2 * idx + 1) as u64;
         let mut a = 65536_u64;
         let mut b = u;
@@ -755,7 +769,7 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
                 min_a = a;
             }
         }
-        jump16[idx] = (a as u32, b as u32, min_a as u32);
+        *slot = (a as u32, b as u32, min_a as u32);
     }
 
     #[inline(always)]
@@ -939,7 +953,7 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
         const JMASK15: u64 = JMOD15 - 1;
         const JLEN15: usize = (JMOD15 >> 1) as usize; // 16,384 * 8B = 128 KB
         let mut jump15 = vec![(0_u32, 0_u32); JLEN15];
-        for idx in 0..JLEN15 {
+        for (idx, slot) in jump15.iter_mut().enumerate() {
             let mut a = JMOD15;
             let mut b = (2 * idx + 1) as u64;
             for _ in 0..JBITS15 {
@@ -951,7 +965,7 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
                     b >>= 1;
                 }
             }
-            jump15[idx] = (a as u32, b as u32);
+            *slot = (a as u32, b as u32);
         }
 
         #[inline(always)]
@@ -1347,10 +1361,12 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
             seeds = nxt;
         }
 
+        type UnboundedSurv = Vec<(u32, u64, u64)>;
+        type BoundedSurv = Vec<(u64, u32, u64, u64)>;
         let p3_ref = &p3_tab;
         let seeds_ref = &seeds;
-        let chunk_seeds = (seeds_ref.len() + n_threads_usize - 1).max(1) / n_threads_usize;
-        let sieve_parts: Vec<(usize, Vec<(u32, u64, u64)>, Vec<(u64, u32, u64, u64)>)> =
+        let chunk_seeds = seeds_ref.len().div_ceil(n_threads_usize).max(1);
+        let sieve_parts: Vec<(usize, UnboundedSurv, BoundedSurv)> =
             std::thread::scope(|s| {
                 let mut handles = Vec::with_capacity(n_threads_usize);
                 for tid in 0..n_threads_usize {
@@ -1436,7 +1452,7 @@ pub fn verify_collatz_parallel_sieved_with_glide_bounds(
             n_odd_classes,
             "Tree branch-and-prune partition count mismatch!"
         );
-        bounded_surv.sort_unstable_by(|x, y| y.0.cmp(&x.0));
+        bounded_surv.sort_unstable_by_key(|x| std::cmp::Reverse(x.0));
 
         if limit >= modulus {
             let q_max = limit >> sieve_bits;
@@ -1668,7 +1684,22 @@ mod tests {
             assert!(weyl_l2 < 0.955, "Weyl-certified Shtuka L2 norm must be strictly < 1");
             assert!((cw_up - exact_analytic).abs() < 1e-6);
             assert!(zero_sum < 1e-12);
+            assert!(margin < 1e-11);
         }
+        // Boundary checks for certify_sym_min_eig_weyl across n=1 and positive/zero/negative min_eig:
+        let (lb_1x1, m_1x1) = certify_sym_min_eig_weyl(1, &[2.5_f64]);
+        assert!(lb_1x1 <= 2.5 && (lb_1x1 - 2.5).abs() < 1e-14 && m_1x1 < 1e-14);
+        let (lb_pos, _) = certify_sym_min_eig_weyl(2, &[3.0, 1.0, 1.0, 3.0]); // exact evals {2, 4}
+        assert!(lb_pos <= 2.0 && (2.0 - lb_pos) < 1e-13);
+        let (lb_zero, _) = certify_sym_min_eig_weyl(2, &[1.0, 1.0, 1.0, 1.0]); // exact evals {0, 2}
+        assert!(lb_zero <= 0.0 && lb_zero.abs() < 1e-13);
+        let (lb_neg, _) = certify_sym_min_eig_weyl(2, &[1.0, 2.0, 2.0, 1.0]); // exact evals {-1, 3}
+        assert!(lb_neg <= -1.0 && (-1.0 - lb_neg) < 1e-13);
+        // Reject degenerate n=0 (prevents INFINITY * 0.0 = NaN) and non-symmetric inputs:
+        assert!(std::panic::catch_unwind(|| certify_sym_min_eig_weyl(0, &[])).is_err());
+        assert!(std::panic::catch_unwind(|| certify_sym_min_eig_weyl(2, &[0.0, 10.0, -10.0, 0.0])).is_err());
+        // Convergent #17 boundary check (2^272500658 > 3^171928773 => r_min == 171928774, where f64 - 1e-12 failed):
+        assert_eq!(min_odd_steps_for_glide(272_500_658), 171_928_774);
     }
 
     #[test]
@@ -1680,7 +1711,7 @@ mod tests {
         let inv3 = inv_odd_mod_pow2(3, s_bits);
         let mut ind = vec![0.0_f64; n_mod];
 
-        for x0 in 0..n_mod {
+        for (x0, ind_slot) in ind.iter_mut().enumerate() {
             let mut cur = x0 as u64;
             let mut r = 0_usize;
             let mut alive = true;
@@ -1703,7 +1734,7 @@ mod tests {
             let x_reconstructed = phase_sum.wrapping_neg() & mask;
             assert_eq!(x_reconstructed, x0 as u64, "Exact 2-adic phase bijection failed!");
             if alive {
-                ind[x0] = 1.0;
+                *ind_slot = 1.0;
             }
         }
 
@@ -1780,9 +1811,7 @@ mod tests {
         let s_hor = 28_usize;
         let mut w_tab = vec![vec![0_u128; s_hor + 2]; s_hor + 1];
         let req_s = min_odd_steps_for_glide(s_hor);
-        for r in req_s..=s_hor {
-            w_tab[s_hor][r] = 1;
-        }
+        w_tab[s_hor][req_s..=s_hor].fill(1);
         for m in (0..s_hor).rev() {
             let rm_next = min_odd_steps_for_glide(m + 1);
             let rm_cur = min_odd_steps_for_glide(m);
@@ -1856,7 +1885,7 @@ mod tests {
                     let denom = p2_s - p3;
                     if r == 1 && s == 2 {
                         one_circuit_cycles.push((1_u32, 2_u32, 1_u128)); // trivial cycle n0=1
-                    } else if c_val % denom == 0 && c_val > 0 {
+                    } else if c_val.is_multiple_of(denom) && c_val > 0 {
                         let n0 = c_val / denom;
                         if (n0 & 1) == 1 {
                             one_circuit_cycles.push((r, s, n0));
@@ -1881,9 +1910,9 @@ mod tests {
         let (champ, max_g) = verify_collatz_up_to(2_000_000);
         let exact_comp_glide = exact_compressed_glide_steps(champ);
         println!(
-            "[THEOREM 5B | 1..2,000,000 Raw Reference] Champion={champ} (OEIS A006884; {max_g} uncompressed steps to odd < n0, exact compressed tau_glide={exact_comp_glide})"
+            "[THEOREM 5B | 1..2,000,000 Raw Reference] Champion={champ} (OEIS A060412 / A060413; {max_g} uncompressed steps to odd < n0, exact compressed tau_glide={exact_comp_glide})"
         );
-        assert_eq!((champ, max_g), (1_126_015, 368)); // champion 1_126_015 (OEIS A006884); 368 = sum(1 + v) uncompressed steps to first odd iterate < n0
+        assert_eq!((champ, max_g), (1_126_015, 368)); // champion 1_126_015 (OEIS A060412; compressed tau_glide=224 in OEIS A060413); 368 = sum(1 + v) uncompressed steps to first odd iterate < n0
     }
 
     #[test]
@@ -1957,22 +1986,22 @@ mod tests {
         let sieve_bits_main: u32 = 36;
         let target_limit: u64 = 1_u64 << verified_bits_max; // 70,368,744,177,664
         assert!(target_limit > 10_000_000_000 && 10_000_000_000 > cert_n_threshold);
-        let cert37 = verify_collatz_parallel_sieved_with_glide_bounds(target_limit, sieve_bits_main);
-        let fast_dropped = cert37.fast_dropped_odd_classes;
-        let total_odd_sieve = cert37.total_odd_classes;
-        let verified_lim = cert37.verified_limit;
-        let elapsed_37 = cert37.elapsed_secs;
+        let cert46 = verify_collatz_parallel_sieved_with_glide_bounds(target_limit, sieve_bits_main);
+        let fast_dropped = cert46.fast_dropped_odd_classes;
+        let total_odd_sieve = cert46.total_odd_classes;
+        let verified_lim = cert46.verified_limit;
+        let elapsed_46 = cert46.elapsed_secs;
         let fast_pct = 100.0 * (fast_dropped as f64) / (total_odd_sieve as f64);
         println!(
-            "[THEOREM 6B | 1..=2^{verified_bits_max} ({verified_lim}) Self-Contained Certificate] Verified ALL 2^{verified_bits_max} (70.37 TRILLION) integers in {elapsed_37:.3}s! (mod 2^{sieve_bits_main} fast-drop = {fast_dropped}/{total_odd_sieve} = {fast_pct:.4}%)"
+            "[THEOREM 6B | 1..=2^{verified_bits_max} ({verified_lim}) Self-Contained Certificate] Verified ALL 2^{verified_bits_max} (70.37 TRILLION) integers in {elapsed_46:.3}s! (mod 2^{sieve_bits_main} fast-drop = {fast_dropped}/{total_odd_sieve} = {fast_pct:.4}%)"
         );
 
-        // 3b. Self-Contained Machine Proof of Item 2 (Conjecture 7.1) for ALL finite bit-lengths 1 <= L <= 37:
-        //     - Exact zero-float U1600 (2048-bit) ballot DP certifies 2 * |B_{25L}| < 2^{24L} <=> E_base(L, 25L) < 1/2 for ALL 1 <= L <= 37!
+        // 3b. Self-Contained Machine Proof of Item 2 (Conjecture 7.1) for ALL finite bit-lengths 1 <= L <= 46:
+        //     - Exact zero-float U1600 (2560-bit) ballot DP certifies 2 * |B_{25L}| < 2^{24L} <=> E_base(L, 25L) < 1/2 for ALL 1 <= L <= 46!
         //     - Exact compressed glide certificate proves max_{2 <= n < 2^L} tau_Terras(n) <= max_{2 <= n < 2^L} tau_glide(n) < 25*L
         //       (plus n=1: r_2(1)=1 < 2 => 1 notin B_2 supseteq B_{25L}), proving [1, 2^L) cap B_{25L} == empty
-        //       and |M_0(L, 25L)| == E_base(L, 25L) < 1/2 for ALL 1 <= L <= 37!
-        let bs_counts = exact_ballot_counts_u1600(44 * verified_bits_max); // up to S = 1628
+        //       and |M_0(L, 25L)| == E_base(L, 25L) < 1/2 for ALL 1 <= L <= 46!
+        let bs_counts = exact_ballot_counts_u1600(44 * verified_bits_max); // up to S = 2024
         let mut max_glide_ratio_25l = 0.0_f64;
         let mut l_glide_summary = Vec::with_capacity(verified_bits_max);
         for l in 1..=verified_bits_max {
@@ -1982,7 +2011,7 @@ mod tests {
                 bs_counts[s_25l].mul_small(2).lt_pow2(24 * l),
                 "E_base({l}, {s_25l}) failed < 1/2"
             );
-            // Exact integer proof of 40L variance bound: 4 * |B_L| * |B_{40L}| < 2^{39L} <=> Var_H(M_H(L, 40L)) < 1/4 for ALL 1 <= L <= 37!
+            // Exact integer proof of 40L variance bound: 4 * |B_L| * |B_{40L}| < 2^{39L} <=> Var_H(M_H(L, 40L)) < 1/4 for ALL 1 <= L <= 46!
             let var40_num = bs_counts[l].checked_mul(bs_counts[40 * l]).mul_small(4);
             assert!(
                 var40_num.lt_pow2(39 * l),
@@ -1990,8 +2019,8 @@ mod tests {
                 40 * l
             );
 
-            let max_g = if l == 1 { 0_u32 } else { cert37.max_glide_below_2pow_l[l] };
-            let champ_l = if l == 1 { 1_u64 } else { cert37.cumulative_champion_below_2pow_l[l] };
+            let max_g = if l == 1 { 0_u32 } else { cert46.max_glide_below_2pow_l[l] };
+            let champ_l = if l == 1 { 1_u64 } else { cert46.cumulative_champion_below_2pow_l[l] };
             assert!(
                 (max_g as usize) < s_25l,
                 "Item 2 glide bound violated at L={l}: max_g={max_g} >= {s_25l}"
@@ -2011,18 +2040,16 @@ mod tests {
         let var_bound_top_44l = bs_counts[verified_bits_max]
             .checked_mul(bs_counts[44 * verified_bits_max])
             .div_pow2_f64(43 * verified_bits_max);
+        let hor_25_top = 25 * verified_bits_max;
         println!(
-            "[ITEM 2 MACHINE PROOF 1<=L<={verified_bits_max}] max_{{n<2^{verified_bits_max}}} tau_glide = {} (champion={}, < {}={}, max ratio={max_glide_ratio_25l:.4}) | E_base({verified_bits_max},{}) = {e_base_top:.8e} < 0.5 | Var_40L({verified_bits_max}) < {var_bound_top_40l:.6e} | Var_44L({verified_bits_max}) < {var_bound_top_44l:.6e}",
-            cert37.max_glide_below_2pow_l[verified_bits_max],
-            cert37.cumulative_champion_below_2pow_l[verified_bits_max],
-            25 * verified_bits_max,
-            format!("25*{verified_bits_max}"),
-            25 * verified_bits_max
+            "[ITEM 2 MACHINE PROOF 1<=L<={verified_bits_max}] max_{{n<2^{verified_bits_max}}} tau_glide = {} (champion={}, < {hor_25_top}=25*{verified_bits_max}, max ratio={max_glide_ratio_25l:.4}) | E_base({verified_bits_max},{hor_25_top}) = {e_base_top:.8e} < 0.5 | Var_40L({verified_bits_max}) < {var_bound_top_40l:.6e} | Var_44L({verified_bits_max}) < {var_bound_top_44l:.6e}",
+            cert46.max_glide_below_2pow_l[verified_bits_max],
+            cert46.cumulative_champion_below_2pow_l[verified_bits_max],
         );
         assert!((e_base_34_850 - 1.10754353e-6).abs() < 1e-12);
         // Also cross-verify L=34 exact record stayed identical (547 at 12,235,060,455):
-        assert_eq!(cert37.max_glide_below_2pow_l[34], 547);
-        assert_eq!(cert37.cumulative_champion_below_2pow_l[34], 12_235_060_455);
+        assert_eq!(cert46.max_glide_below_2pow_l[34], 547);
+        assert_eq!(cert46.cumulative_champion_below_2pow_l[34], 12_235_060_455);
 
         // 4. Verify Rhin (1987) / Simons-de Weger (2005, Lemma 12) explicit crossover at t = 200,000
         //    AND Exponential-Horizon S_max(L) = max(301_993, floor(2^{(L - 8.25425)/14.3})) > 1126.8 * L for all L >= 34:
@@ -2054,8 +2081,8 @@ mod tests {
         let shell_records_json: Vec<String> = l_glide_summary
             .iter()
             .map(|&(l, mg, ch, eb)| {
-                let sh_mg = if l == 1 { 0_u32 } else { cert37.max_glide_in_shell[l] };
-                let sh_ch = if l == 1 { 1_u64 } else { cert37.shell_champion[l] };
+                let sh_mg = if l == 1 { 0_u32 } else { cert46.max_glide_in_shell[l] };
+                let sh_ch = if l == 1 { 1_u64 } else { cert46.shell_champion[l] };
                 format!(
                     "    {{\"L\": {l}, \"horizon_25L\": {}, \"shell_max_glide\": {sh_mg}, \"shell_champion\": {sh_ch}, \"max_glide_below_2pow_L\": {mg}, \"champion\": {ch}, \"exact_E_base_25L\": {eb:.10e}}}",
                     25 * l
@@ -2064,9 +2091,9 @@ mod tests {
             .collect();
 
         let report_json = format!(
-            "{{\n  \"forbid_unsafe_code\": true,\n  \"self_contained_verified_limit\": {verified_lim},\n  \"self_contained_verified_bits\": {verified_bits_max},\n  \"elapsed_2pow{verified_bits_max}_verification_secs\": {elapsed_37:.4},\n  \"mod_2_{sieve_bits_main}_fast_drop_classes\": {fast_dropped},\n  \"mod_2_{sieve_bits_main}_total_odd_classes\": {total_odd_sieve},\n  \"mod_2_{sieve_bits_main}_fast_drop_percent\": {fast_pct:.4},\n  \"item2_conjecture_7_1_proved_for_all_L_1_to_{verified_bits_max}\": true,\n  \"max_compressed_glide_below_2pow{verified_bits_max}\": {},\n  \"max_compressed_glide_champion_below_2pow{verified_bits_max}\": {},\n  \"exact_E_base_L{verified_bits_max}_S{}\": {e_base_top:.10e},\n  \"exact_dyadic_var_upper_L{verified_bits_max}_S{}_40L\": {var_bound_top_40l:.10e},\n  \"exact_dyadic_var_upper_L{verified_bits_max}_S{}_44L\": {var_bound_top_44l:.10e},\n  \"exponential_rhin_min_Smax_over_L_ge_34\": {min_smax_over_l:.4},\n  \"symbolic_2_21_certified_progressions\": {cert21},\n  \"symbolic_2_21_total_odd_progressions\": {tot21},\n  \"symbolic_2_24_certified_progressions\": {cert24},\n  \"symbolic_2_24_total_odd_progressions\": {tot24},\n  \"symbolic_2_24_certified_percent\": {pct24:.4},\n  \"pure_i128_diophantine_max_t_checked\": 301993,\n  \"worst_convergent_t\": {worst_t},\n  \"worst_convergent_r\": {worst_r},\n  \"certified_min_n_threshold_ceil\": {cert_n_threshold},\n  \"self_contained_non_trivial_cycle_min_compressed_length\": 301994,\n  \"rhin_lemma12_crossover_t\": 200000,\n  \"rhin_lemma12_bit_margin\": {crossover_margin_bits:.2},\n  \"shtuka_weyl_k7_s0p25_certified_l2_norm\": {weyl_l2_k7:.6},\n  \"shtuka_weyl_k7_zero_sum_residual\": {zero_sum_k7:.3e},\n  \"shtuka_weyl_k7_perturbation_margin\": {weyl_margin_k7:.3e},\n  \"steiner_1circuit_checked_max_r\": 75,\n  \"unconditional_theorem_a_self_contained_for_all_n_ge_2\": true,\n  \"item2_L1_to_{verified_bits_max}_records\": [\n{}\n  ]\n}}\n",
-            cert37.max_glide_below_2pow_l[verified_bits_max],
-            cert37.cumulative_champion_below_2pow_l[verified_bits_max],
+            "{{\n  \"forbid_unsafe_code\": true,\n  \"self_contained_verified_limit\": {verified_lim},\n  \"self_contained_verified_bits\": {verified_bits_max},\n  \"elapsed_2pow{verified_bits_max}_verification_secs\": {elapsed_46:.4},\n  \"mod_2_{sieve_bits_main}_fast_drop_classes\": {fast_dropped},\n  \"mod_2_{sieve_bits_main}_total_odd_classes\": {total_odd_sieve},\n  \"mod_2_{sieve_bits_main}_fast_drop_percent\": {fast_pct:.4},\n  \"item2_conjecture_7_1_proved_for_all_L_1_to_{verified_bits_max}\": true,\n  \"max_compressed_glide_below_2pow{verified_bits_max}\": {},\n  \"max_compressed_glide_champion_below_2pow{verified_bits_max}\": {},\n  \"exact_E_base_L{verified_bits_max}_S{}\": {e_base_top:.10e},\n  \"exact_dyadic_var_upper_L{verified_bits_max}_S{}_40L\": {var_bound_top_40l:.10e},\n  \"exact_dyadic_var_upper_L{verified_bits_max}_S{}_44L\": {var_bound_top_44l:.10e},\n  \"exponential_rhin_min_Smax_over_L_ge_34\": {min_smax_over_l:.4},\n  \"symbolic_2_21_certified_progressions\": {cert21},\n  \"symbolic_2_21_total_odd_progressions\": {tot21},\n  \"symbolic_2_24_certified_progressions\": {cert24},\n  \"symbolic_2_24_total_odd_progressions\": {tot24},\n  \"symbolic_2_24_certified_percent\": {pct24:.4},\n  \"pure_i128_diophantine_max_t_checked\": 301993,\n  \"worst_convergent_t\": {worst_t},\n  \"worst_convergent_r\": {worst_r},\n  \"certified_min_n_threshold_ceil\": {cert_n_threshold},\n  \"self_contained_non_trivial_cycle_min_compressed_length\": 301994,\n  \"rhin_lemma12_crossover_t\": 200000,\n  \"rhin_lemma12_bit_margin\": {crossover_margin_bits:.2},\n  \"shtuka_weyl_k7_s0p25_certified_l2_norm\": {weyl_l2_k7:.6},\n  \"shtuka_weyl_k7_zero_sum_residual\": {zero_sum_k7:.3e},\n  \"shtuka_weyl_k7_perturbation_margin\": {weyl_margin_k7:.3e},\n  \"steiner_1circuit_checked_max_r\": 75,\n  \"unconditional_theorem_a_self_contained_for_all_n_ge_2\": true,\n  \"item2_L1_to_{verified_bits_max}_records\": [\n{}\n  ]\n}}\n",
+            cert46.max_glide_below_2pow_l[verified_bits_max],
+            cert46.cumulative_champion_below_2pow_l[verified_bits_max],
             25 * verified_bits_max,
             40 * verified_bits_max,
             44 * verified_bits_max,
@@ -2155,9 +2182,8 @@ mod tests {
         let n_blocks = 1_usize << (s - l);
 
         let mut w_tab = vec![vec![0_u128; s + 2]; s + 1];
-        for r in min_odd_steps_for_glide_certified(s)..=s {
-            w_tab[s][r] = 1;
-        }
+        let req_top = min_odd_steps_for_glide_certified(s);
+        w_tab[s][req_top..=s].fill(1);
         for m in (0..s).rev() {
             let rm_next = min_odd_steps_for_glide_certified(m + 1);
             let rm_cur = min_odd_steps_for_glide_certified(m);
@@ -2324,7 +2350,7 @@ mod tests {
         // 5. Verify Exact Bidirectional 3-Adic Short-Arc Dual for ALL 1 <= L < S <= 14
         //    AND audit zero collisions of (r_m(eps), C_m(eps) mod 3^{r_m(eps)}) on B_m across ALL 1 <= m <= 24!
         let mut paths: Vec<(u32, u128)> = vec![(0, 0)]; // (r, C_m)
-        for m in 1..=24_usize {
+        for (m, bs_m) in bs.iter().enumerate().take(25).skip(1) {
             let req = min_odd_steps_for_glide_certified(m) as u32;
             let p2 = 1_u128 << (m - 1);
             let mut nxt = Vec::with_capacity(paths.len() * 2);
@@ -2337,7 +2363,7 @@ mod tests {
                 }
             }
             paths = nxt;
-            assert_eq!(paths.len() as u64, bs[m].limbs[0]);
+            assert_eq!(paths.len() as u64, bs_m.limbs[0]);
 
             // Zero-collision audit of (r, C_m mod 3^r) via sorting:
             let mut keys: Vec<(u32, u128)> = paths
@@ -2631,22 +2657,22 @@ mod tests {
             let (s3_c, _, bc) = exact_base3_s3_and_internal_carries(xc);
             cyc_sum += (s3_c as i64) - 2 * (bc as i64);
         }
-        assert_eq!(cyc_sum, 3 * 1);
+        assert_eq!(cyc_sum, 3);
 
         // 4. Verify Horizontal Extinction Front Markov Operator P_w on {1,2} x {0,1,2}^{w-1} at w = 5 (162 states)
         //    via exact partial-pivoting Gaussian elimination on (P^T - I) pi = 0, sum(pi) = 1:
-        //    stationary front advance speed v_front(w) converges as O(9^{-w}) to log_3(2) = 0.6309297535714575!
+        //    stationary front advance speed v_front(w) converges to log_3(2) = 0.6309297535714575 (O(9^{-w}) across 1 <= w <= 7)!
         let w_front = 5_usize;
         let n_front = 2 * 3_usize.pow((w_front - 1) as u32); // 162 states
         let mut trans: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n_front];
         let encode_front = |c: &[u8; 5]| -> usize {
             let mut v = (c[0] - 1) as usize;
-            for j in 1..w_front {
-                v = 3 * v + (c[j] as usize);
+            for &cj in &c[1..w_front] {
+                v = 3 * v + (cj as usize);
             }
             v
         };
-        for st in 0..n_front {
+        for (st, trans_st) in trans.iter_mut().enumerate() {
             let mut c = [0_u8; 5];
             let mut tmp = st;
             for j in (1..w_front).rev() {
@@ -2668,70 +2694,67 @@ mod tests {
             }
             if k_adv == 0 {
                 let dst = encode_front(&c_out);
-                trans[st].push((dst, 1.0, 0.0));
+                trans_st.push((dst, 1.0, 0.0));
             } else if k_adv < w_front {
                 let n_fill = 3_usize.pow(k_adv as u32);
                 let prob = 1.0 / (n_fill as f64);
                 for fill in 0..n_fill {
                     let mut nxt_c = [0_u8; 5];
-                    for j in 0..(w_front - k_adv) {
-                        nxt_c[j] = c_out[j + k_adv];
-                    }
+                    nxt_c[..(w_front - k_adv)].copy_from_slice(&c_out[k_adv..w_front]);
                     let mut ftmp = fill;
                     for j in ((w_front - k_adv)..w_front).rev() {
                         nxt_c[j] = (ftmp % 3) as u8;
                         ftmp /= 3;
                     }
                     let dst = encode_front(&nxt_c);
-                    trans[st].push((dst, prob, k_adv as f64));
+                    trans_st.push((dst, prob, k_adv as f64));
                 }
             } else {
                 let prob = 1.0 / (n_front as f64);
                 let adv = (w_front as f64) + 0.5;
                 for dst in 0..n_front {
-                    trans[st].push((dst, prob, adv));
+                    trans_st.push((dst, prob, adv));
                 }
             }
         }
         // Build exact linear system A * pi = rhs where rows 0..n_front-1 are (P^T - I) and row n_front-1 is sum(pi) = 1:
         let mut mat = vec![vec![0.0_f64; n_front + 1]; n_front];
-        for i in 0..(n_front - 1) {
-            mat[i][i] -= 1.0;
+        for (i, row_i) in mat.iter_mut().enumerate().take(n_front - 1) {
+            row_i[i] -= 1.0;
         }
-        for src in 0..n_front {
-            for &(dst, pr, _) in &trans[src] {
+        for (src, trans_src) in trans.iter().enumerate() {
+            for &(dst, pr, _) in trans_src {
                 if dst < n_front - 1 {
                     mat[dst][src] += pr;
                 }
             }
         }
-        for col in 0..n_front {
-            mat[n_front - 1][col] = 1.0;
-        }
+        mat[n_front - 1][..n_front].fill(1.0);
         mat[n_front - 1][n_front] = 1.0;
 
         // Partial-pivoting Gaussian elimination:
         for k in 0..n_front {
             let mut piv = k;
             let mut best = mat[k][k].abs();
-            for r in (k + 1)..n_front {
-                if mat[r][k].abs() > best {
-                    best = mat[r][k].abs();
+            for (r, row_r) in mat.iter().enumerate().take(n_front).skip(k + 1) {
+                if row_r[k].abs() > best {
+                    best = row_r[k].abs();
                     piv = r;
                 }
             }
             assert!(best > 1.0e-13, "Singular front Markov matrix!");
             mat.swap(k, piv);
             let diag = mat[k][k];
-            for col in k..=n_front {
-                mat[k][col] /= diag;
+            for entry in &mut mat[k][k..=n_front] {
+                *entry /= diag;
             }
-            for r in 0..n_front {
+            let piv_row = mat[k].clone();
+            for (r, row_r) in mat.iter_mut().enumerate() {
                 if r != k {
-                    let f = mat[r][k];
+                    let f = row_r[k];
                     if f.abs() > 0.0 {
                         for col in k..=n_front {
-                            mat[r][col] -= f * mat[k][col];
+                            row_r[col] -= f * piv_row[col];
                         }
                     }
                 }
@@ -3056,7 +3079,7 @@ mod tests {
                 let mod_w = 1_usize << w;
                 // Precompute req_m_threshold[u] for u in 0..2^W
                 let mut req_m = vec![0_isize; mod_w];
-                for u in 0..mod_w {
+                for (u, req_slot) in req_m.iter_mut().enumerate() {
                     let mut cur = u as u64;
                     let mut r_run = 0_isize;
                     let mut best = 0_isize;
@@ -3069,15 +3092,15 @@ mod tests {
                         }
                         cur = if eps == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
                     }
-                    req_m[u] = best;
+                    *req_slot = best;
                 }
 
                 let mut sum_prod = 0_u64;
                 let mut direct_surv = 0_usize;
                 let mut signed_fourier = 0.0_f64;
 
-                for m in min_odd_steps_for_glide_certified(k)..=k {
-                    let z_list = &fibers[m];
+                let rm_k = min_odd_steps_for_glide_certified(k);
+                for (m, z_list) in fibers.iter().enumerate().take(k + 1).skip(rm_k) {
                     if z_list.is_empty() {
                         continue;
                     }
@@ -3139,7 +3162,7 @@ mod tests {
             let n = 1_usize << w;
             let mut ind = vec![0.0_f64; n];
             let mut cnt = 0_usize;
-            for u in 0..n {
+            for (u, ind_slot) in ind.iter_mut().enumerate() {
                 let mut cur = u as u64;
                 let mut r_c = 0_usize;
                 let mut ok = true;
@@ -3153,23 +3176,23 @@ mod tests {
                     cur = if eps == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
                 }
                 if ok {
-                    ind[u] = 1.0;
+                    *ind_slot = 1.0;
                     cnt += 1;
                 }
             }
             let mut mags = vec![0.0_f64; n];
-            for xi in 0..n {
+            for (xi, mag_slot) in mags.iter_mut().enumerate() {
                 let mut re = 0.0_f64;
                 let mut im = 0.0_f64;
-                for u in 0..n {
-                    if ind[u] > 0.5 {
+                for (u, &ind_u) in ind.iter().enumerate() {
+                    if ind_u > 0.5 {
                         let ang = 2.0 * PI * ((xi * u) as f64) / (n as f64);
                         let (sn, cs) = ang.sin_cos();
                         re += cs;
                         im -= sn;
                     }
                 }
-                mags[xi] = (re * re + im * im).sqrt();
+                *mag_slot = (re * re + im * im).sqrt();
             }
             (cnt, mags)
         };
@@ -3218,12 +3241,12 @@ mod tests {
                     for xi in 1..mod_w {
                         let mut re = 0.0_f64;
                         let mut im = 0.0_f64;
-                        for u in 0..mod_w {
-                            if hist[u] > 0.0 {
+                        for (u, &h_u) in hist.iter().enumerate() {
+                            if h_u > 0.0 {
                                 let ang = 2.0 * PI * ((xi * u) as f64) / (mod_w as f64);
                                 let (sn, cs) = ang.sin_cos();
-                                re += hist[u] * cs;
-                                im += hist[u] * sn;
+                                re += h_u * cs;
+                                im += h_u * sn;
                             }
                         }
                         weyl_nz[xi - 1] = (re * re + im * im).sqrt();
@@ -3262,7 +3285,7 @@ mod tests {
     #[test]
     fn theorem14_linear_preimage_diameter_carry_envelope_and_ghost_dwell() {
         // 1. Theorem 19(a)-(c): Certify Zero-Float Ballot Carry Bound 3 * C_k(r) < r_k(r) * 3^{r_k(r)} (for all r in B_k, k >= 2)
-        //    and Deterministic Mod-2^W Fiber Collision Envelope C_{2^W}(H_{L,m}) <= (1 + floor((m-3)/12)) * ceil(3^m / 2^W) * |H_{L,m}|:
+        //    and Deterministic Mod-2^W Fiber Collision Envelope C_{2^W}(H_{L,m}) <= (1 + floor((m-3)_+/12)) * ceil(3^m / 2^W) * |H_{L,m}|:
         for k in 2..=13_usize {
             let n_k = 1_usize << k;
             let mut fibers: Vec<Vec<u128>> = vec![Vec::new(); k + 1];
@@ -3294,13 +3317,19 @@ mod tests {
                     fibers[m].push(p3_m + cur);
                 }
             }
-            for m in min_odd_steps_for_glide_certified(k)..=k {
-                let f = &fibers[m];
+            let rm_k = min_odd_steps_for_glide_certified(k);
+            for (m, f) in fibers.iter().enumerate().take(k + 1).skip(rm_k) {
                 if f.is_empty() {
                     continue;
                 }
                 let p3_m = 3_u128.pow(m as u32);
                 let poly_mu = 1_u128 + (((m.saturating_sub(3)) / 12) as u128);
+                let l_shell = (k + 1) as u128;
+                if l_shell == 3 {
+                    assert_eq!(12 * poly_mu, l_shell + 9); // L = 3, m = 2: exact equality 1 == (3 + 9)/12
+                } else {
+                    assert!(12 * poly_mu < l_shell + 9); // L >= 4: strict < (L + 9)/12
+                }
                 for w in 1..=(k + 2) {
                     let mod_w = 1_u128 << w;
                     let mut counts = std::collections::BTreeMap::<u128, u128>::new();
@@ -3308,7 +3337,7 @@ mod tests {
                         *counts.entry(x & (mod_w - 1)).or_insert(0) += 1;
                     }
                     let c2: u128 = counts.values().map(|&c| c * c).sum();
-                    let ceil_div = (p3_m + mod_w - 1) / mod_w;
+                    let ceil_div = p3_m.div_ceil(mod_w);
                     let thm19_cap = poly_mu * ceil_div * (f.len() as u128);
                     assert!(
                         c2 <= thm19_cap,
@@ -3506,8 +3535,8 @@ mod tests {
             inv
         };
         let mut inv3_tab = vec![0_u128; k + 2];
-        for r_idx in 0..=k {
-            inv3_tab[r_idx] = inv3_pow((r_idx + 1) as u32);
+        for (r_idx, slot) in inv3_tab.iter_mut().enumerate().take(k + 1) {
+            *slot = inv3_pow((r_idx + 1) as u32);
         }
 
         let mps_fiber_vec = |zeta: u128| -> Vec<(f64, f64)> {
@@ -3621,7 +3650,7 @@ mod tests {
             let (s3_tp, _) = s3_and_b_u64(tp);
             let (s3_tm, _) = s3_and_b_u64(tm);
             assert_eq!(2 * s3_tp - s3_x, 2 * b_x + 3 * eps);
-            assert_eq!(2 * s3_tm - s3_x, 2 * b_x + 1 * eps);
+            assert_eq!(2 * s3_tm - s3_x, 2 * b_x + eps);
         }
         for &cyc_start in &[5_u64, 17_u64] {
             let mut cur = cyc_start;
@@ -3902,7 +3931,7 @@ mod tests {
                 let mod_wc = 1_usize << w_chk;
                 for m_c in min_odd_steps_for_glide_certified(k_chk)..=k_chk {
                     let mut ind = vec![0.0_f64; mod_wc];
-                    for u_in in 0..mod_wc {
+                    for (u_in, ind_slot) in ind.iter_mut().enumerate() {
                         let mut cur = u_in as u64;
                         let mut r_acc = 0_usize;
                         let mut ok = true;
@@ -3916,7 +3945,7 @@ mod tests {
                             cur = if ep == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
                         }
                         if ok {
-                            ind[u_in] = 1.0;
+                            *ind_slot = 1.0;
                         }
                     }
                     // For EVERY odd frequency xi_odd in 1..2^W, hat(1_{B_W^{(m)}})(xi_odd) MUST vanish identically!
@@ -3955,9 +3984,8 @@ mod tests {
         // Certify exact DP max_kappa[M] <= non-asymptotic Chernoff cap across S = 200, 400:
         for &s_hor in &[200_usize, 400_usize] {
             let mut p = vec![0.0_f64; s_hor + 2];
-            for r in min_odd_steps_for_glide_certified(s_hor)..=s_hor {
-                p[r] = 1.0;
-            }
+            let req_hor = min_odd_steps_for_glide_certified(s_hor);
+            p[req_hor..=s_hor].fill(1.0);
             for m_step in (1..=s_hor).rev() {
                 let rm_prev = min_odd_steps_for_glide_certified(m_step - 1);
                 let rm_cur = min_odd_steps_for_glide_certified(m_step);
@@ -4050,13 +4078,11 @@ mod tests {
         // 1. Exhaustively verify Asymmetric Two-Sided Sub-Gaussian Doob-Kernel Bound across S in {20, 100, 250, 500}:
         for &s_hor in &[20_usize, 100, 250, 500] {
             let mut rm = vec![0_usize; s_hor + 1];
-            for t in 1..=s_hor {
-                rm[t] = min_odd_steps_for_glide_certified(t);
+            for (t, rm_slot) in rm.iter_mut().enumerate().skip(1) {
+                *rm_slot = min_odd_steps_for_glide_certified(t);
             }
             let mut p = vec![0.0_f64; s_hor + 2];
-            for r in rm[s_hor]..=s_hor {
-                p[r] = 1.0;
-            }
+            p[rm[s_hor]..=s_hor].fill(1.0);
             for m in (1..s_hor).rev() {
                 let mut p_prev = vec![0.0_f64; m + 2];
                 for r in 0..=m {
@@ -4113,13 +4139,13 @@ mod tests {
         let s_chk = 350_usize;
         let rm_s = min_odd_steps_for_glide_certified(s_chk);
         let mut rm_vec = vec![0_usize; s_chk + 1];
-        for t in 1..=s_chk {
-            rm_vec[t] = min_odd_steps_for_glide_certified(t);
+        for (t, rm_slot) in rm_vec.iter_mut().enumerate().skip(1) {
+            *rm_slot = min_odd_steps_for_glide_certified(t);
         }
         for n0 in (1_u64 << (l_chk - 1))..(1_u64 << l_chk) {
             let mut x = n0 as u128;
             let mut r = 0_usize;
-            for m_step in 1..s_chk {
+            for (m_step, &rm_m) in rm_vec.iter().enumerate().take(s_chk).skip(1) {
                 if m_step >= l_chk {
                     let r_star = (rm_s as f64) - 0.5 * ((s_chk - m_step) as f64);
                     let pred = (l_chk as f64)
@@ -4131,7 +4157,7 @@ mod tests {
                 let eps = (x & 1) as usize;
                 r += eps;
                 x = if eps == 1 { (3 * x + 1) >> 1 } else { x >> 1 };
-                if r < rm_vec[m_step] {
+                if r < rm_m {
                     break;
                 }
             }
@@ -4165,8 +4191,8 @@ mod tests {
         // 1. Exhaustively verify Chiral Post-Horizon Mirror Identity & Zero-Borrow Base-3 Carry Invariance
         //    B_3(x_-) == B_3(x_+) across all B_{L-1} for L = 3..=17:
         let mut rm = vec![0_usize; 32];
-        for t in 1..32 {
-            rm[t] = min_odd_steps_for_glide_certified(t);
+        for (t, rm_slot) in rm.iter_mut().enumerate().skip(1) {
+            *rm_slot = min_odd_steps_for_glide_certified(t);
         }
         let mut p3 = vec![1_u128; 25];
         for j in 1..25 {
@@ -4179,11 +4205,11 @@ mod tests {
                 let mut x = r as u128;
                 let mut m = 0_usize;
                 let mut ok = true;
-                for t in 1..=k {
+                for &rm_t in &rm[1..=k] {
                     let eps = (x & 1) as usize;
                     m += eps;
                     x = if eps == 1 { (3 * x + 1) >> 1 } else { x >> 1 };
-                    if m < rm[t] {
+                    if m < rm_t {
                         ok = false;
                         break;
                     }
@@ -4267,9 +4293,9 @@ mod tests {
         for x in 1..=10_000_u64 {
             let eps = (x & 1) as i64;
             let sig = 2 * eps - 1;
-            let xp = if eps == 1 { (3 * x + 1) / 2 } else { x / 2 };
-            let xm = if eps == 1 { (3 * x - 1) / 2 } else { x / 2 };
-            let x5 = if eps == 1 { (5 * x + 1) / 2 } else { x / 2 };
+            let xp = if eps == 1 { (3 * x + 1) >> 1 } else { x >> 1 };
+            let xm = if eps == 1 { (3 * x - 1) >> 1 } else { x >> 1 };
+            let x5 = if eps == 1 { (5 * x + 1) >> 1 } else { x >> 1 };
             let (s3_x, q3_x) = s3_q3(x);
             let (s3_xp, _) = s3_q3(xp);
             let (s3_xm, _) = s3_q3(xm);

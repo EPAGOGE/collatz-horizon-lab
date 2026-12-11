@@ -248,7 +248,7 @@ def run_carry_horizon_schur_experiment(k_cut: int = 8):
 
     rng = np.random.default_rng(42)
     typical_starts = [int(x) | 1 for x in rng.integers(65537, 1048575, size=250)]
-    # Record-breaking Collatz delay/glide champions (OEIS A006877):
+    # Record-breaking Collatz delay and compressed dropping-time champions (OEIS A006877 / A060412):
     champions = [27, 703, 10087, 35655, 77031, 106239, 142587, 156159, 216367, 230631,
                  410011, 511935, 626331, 837799, 1117065, 1501353, 1723519, 2298025,
                  3064033, 3542887, 3732423, 5649499, 6649279, 8400511, 63728127]
