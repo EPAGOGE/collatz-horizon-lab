@@ -1,11 +1,11 @@
 [package]
 name = "collatz-horizon-verifier"
-version = "0.10.0"
+version = "0.11.0"
 edition = "2021"
 authors = ["Justin T. Hill <justin@epagoge.io>"]
 license = "Apache-2.0"
 repository = "https://github.com/EPAGOGE/collatz-horizon-lab"
-description = "Zero-unsafe (#![forbid(unsafe_code)]) formal verification suite for Carry-Horizons, Zero-Sum Shtuka Gauges, and Bond-Dimension-S MPS Reductions of the Collatz Problem (19/19 suites across 2^46 = 70.37 trillion integers)"
+description = "Zero-unsafe (#![forbid(unsafe_code)]) formal verification suite for Carry-Horizons, Zero-Sum Shtuka Gauges, Multi-Step Cross-Radix Riesz Telescoping, and Bond-Dimension-S MPS Reductions of the Collatz Problem (22/22 suites across 2^46 = 70.37 trillion integers)"
 
 [dependencies]
 

@@ -1,16 +1,16 @@
 {
-  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v10 & Zero-Unsafe Rust Formal Verification Suite)",
+  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v11 & Zero-Unsafe Rust Formal Verification Suite)",
   "upload_type": "publication",
   "publication_type": "monograph",
   "publication_date": "2026-12-11",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "creators": [
     {
       "name": "Hill, Justin T.",
       "affiliation": "EPAGOGE Research"
     }
   ],
-  "description": "Twenty-eight machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (19/19 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
+  "description": "Thirty-one machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, Multi-Step Cross-Radix Shtuka-Riesz Telescoping, and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (22/22 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
   "access_right": "open",
   "license": "Apache-2.0",
   "keywords": [

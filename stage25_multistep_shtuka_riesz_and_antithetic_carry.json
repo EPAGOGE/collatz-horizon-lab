@@ -1,0 +1,53 @@
+{
+  "stage": 25,
+  "elapsed_secs": 1.5291,
+  "theorem29_shtuka_riesz_and_joint_spectrum": {
+    "d_riesz": 7,
+    "single_step_l2_norm": 0.99919697,
+    "w3_14_exact_riesz_l2_norm": 1.4565e-06,
+    "w3_14_naive_1step_power": 0.98881609,
+    "max_2powd_closed_form_spectrum_err": 9.325873406851315e-15,
+    "max_closed_form_tilted_sigma1_err": 2.914335439641036e-16
+  },
+  "theorem30_antithetic_multistep_carry": {
+    "shell_bits": 16,
+    "var_q1": 29.241821,
+    "var_mean_q64": 0.019289,
+    "var_iid_q64": 0.456903,
+    "sub_iid_variance_ratio_at_k64": 0.04222,
+    "sub_iid_suppression_factor_at_k64": 23.69
+  },
+  "theorem31_chiral_half_integer_sine": {
+    "L": 12,
+    "W": 14,
+    "fibers_m": [
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "fiber_survivors_3n_plus_1": [
+      1,
+      11,
+      14,
+      7,
+      1
+    ],
+    "fiber_survivors_3n_minus_1": [
+      2,
+      11,
+      11,
+      8,
+      1
+    ],
+    "fiber_half_integer_sines": [
+      -0.5,
+      0.0,
+      1.5,
+      -0.5,
+      -0.0
+    ]
+  },
+  "figure_path": "figures/Collatz_Stage25_MultiStep_Shtuka_Riesz_and_Antithetic_Carry.png"
+}
