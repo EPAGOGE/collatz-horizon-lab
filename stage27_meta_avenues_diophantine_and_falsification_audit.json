@@ -1,0 +1,51 @@
+{
+  "stage": 27,
+  "elapsed_secs": 1.1835,
+  "conjecture_status_L_ge_47": "STILL_OPEN_WITH_NEW_UNCONDITIONAL_THEOREMS",
+  "theorem34_distinct_pair_endgame": {
+    "min_3shell_cascade_safety_ratio": 10.8374,
+    "min_ratio_attained_at_L": 51,
+    "L47_safety_ratio": 11.7221,
+    "chiral_3n_minus_1_5_17_collisions_L_ge_47": [
+      49,
+      52,
+      53,
+      64
+    ],
+    "permanent_fiber_separation_L_min": 65
+  },
+  "theorem35_sl2z_and_m_circuit_exclusion": {
+    "self_contained_2pow46_cycle_period_min": 17087915,
+    "self_contained_2pow46_odd_steps_min": 10781274,
+    "self_contained_2pow46_uncompressed_min": 27869189,
+    "barina_2pow68_cycle_period_min": 114208327604,
+    "min_S_max_46_over_L": 48683.5,
+    "annihilated_mu023_shells_min": 3930220,
+    "global_m_circuit_excluded_max_2pow46": 51,
+    "first_surviving_m52_semiconvergent": [
+      2605281674813,
+      1643749725074
+    ],
+    "global_m_circuit_excluded_max_2pow68": 77
+  },
+  "theorem36_fas_moreau_hensel_lagarias": {
+    "s_min_G3_excised": 1,
+    "s_min_G4_excised": 3,
+    "moreau_expanding_necklaces_k40": 1108997894,
+    "L42_c16_bounce_champion": 3122627652839,
+    "L42_c16_bounce_bits": 0.491248,
+    "c17_worst_45champions_delta_V": -2.216722,
+    "hensel_K170_G_L_x0": 1.7047,
+    "hensel_K170_G_L_x3": 10.2159,
+    "parity_entropy_lower_bound_gamma_ent": 1.4286060361
+  },
+  "falsification_audit": {
+    "adversarial_trajectories_probed_above_2pow46": 108151125,
+    "counterexamples_found": 0,
+    "new_L47_glide_champion": 70665924117439,
+    "new_L47_tau_glide": 722,
+    "new_L47_total_compressed_steps_to_1": 983,
+    "coalescence_step19_value": 71630038030427
+  },
+  "figure_path": "figures/Collatz_Stage27_Meta_Avenues_Diophantine_and_Falsification.png"
+}

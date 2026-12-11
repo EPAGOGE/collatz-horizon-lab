@@ -1,17 +1,19 @@
 # `collatz-horizon-lab` — Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem
 
 **Author:** Justin T. Hill · **EPAGOGE Research** (`justin@epagoge.io`)  
-**Release:** Monograph v12 (`v12.0.0`, December 2026) · **33 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`24/24` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
+**Release:** Monograph v13 (`v13.0.0`, December 2026) · **36 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`27/27` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
 
 ---
 
 ## Papers Built in This Repository
 
-- **[62-Page Research Monograph (v12) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
-  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Thirty-Three Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Multi-Step Shtuka–Riesz Telescoping, and Sparse-Survivor $3$-Adic Automaton Duality ($L \ge 47$).*
+- **[70-Page Research Monograph (v13) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
+  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Thirty-Six Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Distinct-Pair Endgame Equivalence, $\mathrm{SL}_2(\mathbb{Z})$ $51$-Circuit Exclusion, and Moreau-Necklace Phase Boundaries ($L \ge 47$).*
 - **[4-Page Companion Technical Note — PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
   *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
-- **[33-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+- **[36-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+
+![Stage 27: Distinct-Pair Endgame Equivalence, SL_2(Z) 51-Circuit Exclusion, >2^46 Falsification Audit & Moreau-Necklace Phase Boundary](figures/Collatz_Stage27_Meta_Avenues_Diophantine_and_Falsification.png)
 
 ![Stage 26: Sparse Post-Horizon Survivor 3-Adic Automaton (L=600) & Shared-Mantissa 3^m +/- Z_{L,m} Endgame Duality](figures/Collatz_Stage26_Sparse_Survivor_3Adic_DP_and_Chiral_Endgame.png)
 
@@ -21,7 +23,7 @@
 
 ---
 
-## Key Machine-Verified Results (Monograph v11)
+## Key Machine-Verified Results (Monograph v13)
 
 Every theorem is proved algebraically, audited against the **Three-System Adversarial Litmus Test** ($3n+1$ vs. $3n-1$ vs. $5n+1$), and machine-verified inside a zero-dependency `#![forbid(unsafe_code)]` Rust crate ([`rust-verifier/`](rust-verifier/)) paired with 85-to-130 digit arbitrary-precision Python audits:
 
@@ -45,12 +47,16 @@ Every theorem is proved algebraically, audited against the **Three-System Advers
 7. **Polynomial-Time $O(L^2 \cdot 3^b)$ Sparse-Survivor $3$-Adic Ballot Automaton & Shared-Mantissa $3^m \pm \mathcal{Z}_{L,m}$ Endgame Duality (Theorems 32–33):**
    - **Exact $O(L^2 \cdot 3^b)$ Two-Phase $3$-Adic Survivor Automaton & Non-Haar Renewal Law (Theorem 32):** Proves mantissa-independent ballot pruning ($2(c_{\mathrm{odd}} - 3 c_{\mathrm{even}}) \equiv 1 - \sigma(z) 3^{m+1}$), enabling exact zero-truncation computation of $\#\{x \in \mathcal{H}_{L,m} : x \equiv y \pmod{3^b}\}$ in polynomial time $O(L^2 \cdot 3^b)$ (evaluated out to $L = 800$ / $2^{800}$ shells!) and proving convergence to the strictly non-Haar $3$-adic renewal attractor $\pi_{b,p}$ (`TV = 0.3682` from unit Haar at $L = 600$, `theorem24`).
    - **Shared Sparse-Mantissa Reflection $3^m \pm \mathcal{Z}_{L,m}$ & $O(1)$-Survivor Endgame Pinning (Theorem 33):** Proves that the identical sparse mantissa set $\mathcal{Z}_{L,m}$ generates both $\mathcal{H}_{L,m}^{(+)} = 3^m + \mathcal{Z}_{L,m}$ ($\mathcal{S}_L$ under $3n+1$) and $\mathcal{Y}_{L,m}^{(-)} = 3^m - \mathcal{Z}_{L,m}$ ($[1, 2^{L-1})$ under $3n-1$), pinning $\{1, 5, 17\}$ inside $3^m - \mathcal{Z}_{L,m}$ for all $W \ge 1$ and proving why mantissa-symmetric and bulk-equidistribution bounds stop at the discrete $O(1)$-survivor endgame (`theorem25`).
+8. **Distinct-Pair Endgame Equivalence, $\mathrm{SL}_2(\mathbb{Z})$ $51$-Circuit Exclusion, & Moreau-Necklace Phase Boundary (Theorems 34–36):**
+   - **Elimination of the $N = 1$ Singleton Wall, Full-Integer $2$-Point Sine Quantization, & $d = 3$ Cubic Walsh Shattering (Theorem 34):** Proves via a $2$-shell divergent forward-minimum chain and a telescoped $3$-shell cycle forward-record cascade ($\ge 10.8374\times$ safety margin across all $L \ge 47$) that ruling out $N_L^{(+)} = 1$ separately is unnecessary ($P_2^{(+)}(L, 24L+1) = N_L^{(+)}(N_L^{(+)}-1) = 0 \iff \text{Collatz}$), doubling the chiral snapping threshold to $\mathcal{C}_{2,L} + \mathcal{S}_{2,L} < 2 - \mathcal{E}_{2,L}$ with $\mathcal{S}_{2,L} \in \mathbb{Z}$, exact $L \ge 65$ cushion-fiber separation of $\{1, 5, 17\}$, and $d = 2$ ($+\chi_3$) Weil Gram isospectrality vs. $d = 3$ cubic Walsh spin-cone shattering (`theorem26`).
+   - **Closed-Form $\mathrm{SL}_2(\mathbb{Z})$ $56.6\times$ Cycle & $43.2\times$ Horizon Upgrade, Global $51$-Circuit Exclusion, & Minimal Semistable Frey Curve (Theorem 35):** Exploits $P_{13} R_{14} - P_{14} R_{13} = +1$ ($a_{14} = 55$) on our self-contained $2^{46}$ certificate to upgrade cycle exclusion $56.58\times$ to $P \ge 17{,}087{,}915$ ($\Omega \ge 27{,}869{,}189$; $P \ge 114{,}208{,}327{,}604$ under $2^{68}$) and $S_{\max}^{(46)}(L) > 48{,}683.5 L$ (annihilating $\ge 3{,}930{,}220$ valuation shells), excludes **all non-trivial positive $m$-circuit cycles globally for $1 \le m \le 51$** ($1 \le m \le 77$ under $2^{68}$) via a ghost-shifted $(2m+2)$-term $\{2,3\}$-unit run decomposition, and constructs the globally minimal semistable Collatz Frey–Hellegouarch curve ($\gcd(c_4, \Delta_{\min}) = 1$, `theorem27`).
+   - **Feedback-Arc-Set / Moreau-Necklace Explosion, Fine–Wilf & Hensel Ghost No-Go, & Lagarias Equivalence (Theorem 36):** Establishes $s_{\min}(G) \equiv \tau_{\mathrm{FAS}}^+(G)$ with $100\%$ disjoint Moreau necklaces $N_{\mathrm{neck}}^+(k) = \Theta(k^{-3/2} 2^{0.9499555 k})$ ($1.11\times 10^9$ at $k = 40$), closes the unbounded linear-log ghost-potential loophole at fixed $M$ via Fine–Wilf periodicity isolation and closed-form Hensel Ghost-Basin Handoff ($\sup \Delta_M V = +\infty$ even on $\mathcal{G}_{L(x)}$; $c \ge 17$ contracts strictly on $45/45$ champions after $L = 42$'s $+0.4912$-bit bounce at $c = 16$), and proves exact equivalence of constant-$M$ linear-log contraction to Lagarias's $\tau_1(x) = O(\log_2 x)$ (`theorem28`), backed by $>108.15\text{M}$ above-$2^{46}$ falsification probes up to $512$ bits (`0` counterexamples; new $L = 47$ record $n^* = 70{,}665{,}924{,}117{,}439$, $\tau_{\mathrm{glide}} = 722 < 25L$).
 
 ![Stage 23: Exponential-Horizon High-Valuation Shell Annihilation & Double-Exponential Collapse](figures/Collatz_Stage23_17Trillion_and_Exponential_Horizon_Annihilation.png)
 
 ### Exact Remaining Open Analytic Step ($L \ge 47$)
 
-By Theorems 5, 25, and 26, for every shell $L \ge 47$, $|\mathcal{S}_L \cap B_{S_{\max}(L)}| \in \mathbb{Z}_{\ge 0}$ has main term $< 10^{-4{,}214}$, its first $\ge 69{,}189$ post-horizon valuation shells unconditionally bounded by $< 1.1 \times 10^{-6}$, and 100% of out-of-tube phase space bounded by $< 0.044 e^{-A}$. Theorems 29–31 close multi-step carry-tilted Collatz Walsh decorrelation unconditionally on full ambient base-$3$ shells $[3^m, 2\cdot 3^m)$, while proving that on individual trajectories $\sum_{t=0}^{S-1} Q_3(x_t^{(+)})$ is locked by coboundary telescoping to $3 r_S^{(+)}(x_0) - 2(s_3(x_S^{(+)}) - s_3(x_0))$. Consequently, the universal Collatz Conjecture for $L \ge 47$ remains open and requires proving non-coboundary chiral interferometric cancellation $|\mathcal{E}_L(W) + \mathcal{C}_L(W) + \mathcal{S}_L(W)| < 1$ directly on the sparse post-horizon survivor subset $\mathcal{H}_{L,m} \subset [3^m, 2\cdot 3^m)$.
+By Theorems 5, 25, 26, 34, and 35, for every shell $L \ge 47$, $|\mathcal{S}_L \cap B_{S_{\max}^{(46)}(L)}| \in \mathbb{Z}_{\ge 0}$ has its first $\ge 3{,}930{,}220$ valuation shells ($\mu_{\mathrm{cut}} = 0.230$) unconditionally annihilated and 100% of out-of-tube phase space bounded by $< 0.044 e^{-A}$, while eliminating the $N_L^{(+)} = 1$ singleton case reduces the entire Collatz Conjecture for $L \ge 47$ to the doubled-budget distinct-pair sum-frequency inequality $\mathcal{C}_{2,L}(24L + 1) + \mathcal{S}_{2,L}(24L + 1) < 2 - \mathcal{E}_{2,L}(24L + 1)$ ($\mathcal{S}_{2,L} \in \mathbb{Z}$) on the sparse post-horizon survivor subset $\mathcal{H}_{L,m} = 3^m + \mathcal{Z}_{L,m} \subset (3^m, 2\cdot 3^m)$.
 
 ---
 
@@ -64,11 +70,11 @@ make paper
 Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf`.
 
 ### 2. Run the `#![forbid(unsafe_code)]` Rust Formal Verifier
-- **Fast Algebraic, Drift-Tube, Chiral-Mirror, Shtuka–Riesz & $3$-Adic Automaton Suites (<1s, 22 suites):**
+- **Fast Algebraic, Drift-Tube, Chiral-Mirror, Shtuka–Riesz, $3$-Adic Automaton, Distinct-Pair & $\mathrm{SL}_2(\mathbb{Z})$ Suites (<1s, 25 suites):**
   ```bash
   make verify-fast
   ```
-- **Full `24/24` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
+- **Full `27/27` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
   ```bash
   make verify-full
   ```
@@ -83,4 +89,4 @@ Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `
 
 Copyright © 2026 **Justin T. Hill · EPAGOGE Research**.
 - **Software, Zero-`unsafe` Rust Verifier & Audit Scripts (`rust-verifier/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
-- **Monograph v12, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
+- **Monograph v13, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).

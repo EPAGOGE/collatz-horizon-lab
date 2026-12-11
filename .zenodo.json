@@ -1,16 +1,16 @@
 {
-  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v12 & Zero-Unsafe Rust Formal Verification Suite)",
+  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v13 & Zero-Unsafe Rust Formal Verification Suite)",
   "upload_type": "publication",
   "publication_type": "monograph",
   "publication_date": "2026-12-11",
-  "version": "12.0.0",
+  "version": "13.0.0",
   "creators": [
     {
       "name": "Hill, Justin T.",
       "affiliation": "EPAGOGE Research"
     }
   ],
-  "description": "Thirty-three machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, Multi-Step Cross-Radix Shtuka-Riesz Telescoping, Polynomial-Time 3-Adic Survivor Automatons, and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (24/24 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
+  "description": "Thirty-six machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, Multi-Step Cross-Radix Shtuka-Riesz Telescoping, Polynomial-Time 3-Adic Survivor Automatons, Single-Shell Distinct-Pair Chiral Interferometry, SL_2(Z) 51-Circuit Cycle Exclusion, Moreau-Necklace Feedback-Arc-Set Phase Boundaries, and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (27/27 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
   "access_right": "open",
   "license": "Apache-2.0",
   "keywords": [

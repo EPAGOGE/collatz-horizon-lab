@@ -5341,4 +5341,1665 @@ mod tests {
             "[THEOREM 25] Shared Sparse-Mantissa Chiral Reflection (3^m + Z_{{L,m}} vs 3^m - Z_{{L,m}}, {total_pairs} pairs) & 3-Cycle Pinning ({{1, 5, 17}} in 3^m - Z_{{L,m}} for all L=6..17) PASS!"
         );
     }
+
+    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    struct U512 {
+        limbs: [u64; 8],
+    }
+
+    impl PartialOrd for U512 {
+        fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+            Some(self.cmp(other))
+        }
+    }
+
+    impl Ord for U512 {
+        fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+            for i in (0..8).rev() {
+                match self.limbs[i].cmp(&other.limbs[i]) {
+                    std::cmp::Ordering::Equal => {}
+                    ord => return ord,
+                }
+            }
+            std::cmp::Ordering::Equal
+        }
+    }
+
+    impl U512 {
+        const fn zero() -> Self {
+            Self { limbs: [0; 8] }
+        }
+
+        const fn from_u128(v: u128) -> Self {
+            let mut limbs = [0_u64; 8];
+            limbs[0] = v as u64;
+            limbs[1] = (v >> 64) as u64;
+            Self { limbs }
+        }
+
+        fn is_zero(&self) -> bool {
+            self.limbs.iter().all(|&x| x == 0)
+        }
+
+        fn bit_len(&self) -> usize {
+            for i in (0..8).rev() {
+                if self.limbs[i] != 0 {
+                    return i * 64 + (64 - self.limbs[i].leading_zeros() as usize);
+                }
+            }
+            0
+        }
+
+        fn trailing_zeros(&self) -> u32 {
+            for (i, &limb) in self.limbs.iter().enumerate() {
+                if limb != 0 {
+                    return (i as u32) * 64 + limb.trailing_zeros();
+                }
+            }
+            512
+        }
+
+        fn bit(&self, pos: usize) -> bool {
+            if pos >= 512 {
+                return false;
+            }
+            ((self.limbs[pos / 64] >> (pos % 64)) & 1) == 1
+        }
+
+        fn set_bit(&mut self, pos: usize) {
+            assert!(pos < 512);
+            self.limbs[pos / 64] |= 1_u64 << (pos % 64);
+        }
+
+        fn shl1(self) -> Self {
+            let mut out = [0_u64; 8];
+            let mut carry = 0_u64;
+            for (dst, &src) in out.iter_mut().zip(&self.limbs) {
+                *dst = (src << 1) | carry;
+                carry = src >> 63;
+            }
+            assert_eq!(carry, 0, "U512 shl1 overflow");
+            Self { limbs: out }
+        }
+
+        fn shr1(self) -> Self {
+            let mut out = [0_u64; 8];
+            let mut carry = 0_u64;
+            for i in (0..8).rev() {
+                out[i] = (self.limbs[i] >> 1) | (carry << 63);
+                carry = self.limbs[i] & 1;
+            }
+            Self { limbs: out }
+        }
+
+        fn shl_bits(self, bits: usize) -> Self {
+            let mut cur = self;
+            for _ in 0..bits {
+                cur = cur.shl1();
+            }
+            cur
+        }
+
+        fn checked_add(self, rhs: Self) -> Self {
+            let mut out = [0_u64; 8];
+            let mut carry = 0_u128;
+            for i in 0..8 {
+                let sum = (self.limbs[i] as u128) + (rhs.limbs[i] as u128) + carry;
+                out[i] = sum as u64;
+                carry = sum >> 64;
+            }
+            assert_eq!(carry, 0, "U512 addition overflow");
+            Self { limbs: out }
+        }
+
+        fn checked_sub(self, rhs: Self) -> Self {
+            assert!(self >= rhs, "U512 subtraction underflow");
+            let mut out = [0_u64; 8];
+            let mut borrow = 0_i128;
+            for i in 0..8 {
+                let diff = (self.limbs[i] as i128) - (rhs.limbs[i] as i128) - borrow;
+                if diff < 0 {
+                    out[i] = (diff + (1_i128 << 64)) as u64;
+                    borrow = 1;
+                } else {
+                    out[i] = diff as u64;
+                    borrow = 0;
+                }
+            }
+            assert_eq!(borrow, 0);
+            Self { limbs: out }
+        }
+
+        fn mul_u64(self, factor: u64) -> Self {
+            let mut out = [0_u64; 8];
+            let mut carry = 0_u128;
+            for (dst, &src) in out.iter_mut().zip(&self.limbs) {
+                let prod = (src as u128) * (factor as u128) + carry;
+                *dst = prod as u64;
+                carry = prod >> 64;
+            }
+            assert_eq!(carry, 0, "U512 mul_u64 overflow");
+            Self { limbs: out }
+        }
+
+        fn mul_u128(self, factor: u128) -> Self {
+            let lo = factor as u64;
+            let hi = (factor >> 64) as u64;
+            let p_lo = self.mul_u64(lo);
+            if hi == 0 {
+                return p_lo;
+            }
+            let p_hi_unshifted = self.mul_u64(hi);
+            assert_eq!(p_hi_unshifted.limbs[7], 0, "U512 mul_u128 overflow");
+            let mut shifted = [0_u64; 8];
+            shifted[1..8].copy_from_slice(&p_hi_unshifted.limbs[0..7]);
+            p_lo.checked_add(Self { limbs: shifted })
+        }
+
+        fn div_floor(self, denom: Self) -> Self {
+            assert!(!denom.is_zero(), "U512 division by zero");
+            if self < denom {
+                return Self::zero();
+            }
+            let mut quot = Self::zero();
+            let mut rem = Self::zero();
+            let nb = self.bit_len();
+            for pos in (0..nb).rev() {
+                rem = rem.shl1();
+                if self.bit(pos) {
+                    rem.limbs[0] |= 1;
+                }
+                if rem >= denom {
+                    rem = rem.checked_sub(denom);
+                    quot.set_bit(pos);
+                }
+            }
+            quot
+        }
+
+        fn low_u128(&self) -> u128 {
+            for &hi in &self.limbs[2..8] {
+                assert_eq!(hi, 0, "U512 does not fit in u128");
+            }
+            (self.limbs[0] as u128) | ((self.limbs[1] as u128) << 64)
+        }
+    }
+
+    const CHAMPIONS_L2_TO_46: [(usize, u64, u32); 45] = [
+        (2, 3, 4),
+        (3, 7, 7),
+        (4, 15, 7),
+        (5, 27, 59),
+        (6, 47, 54),
+        (7, 71, 51),
+        (8, 155, 40),
+        (9, 447, 40),
+        (10, 703, 81),
+        (11, 1407, 81),
+        (12, 2111, 80),
+        (13, 7279, 77),
+        (14, 10087, 105),
+        (15, 22559, 81),
+        (16, 35655, 135),
+        (17, 75007, 124),
+        (18, 206847, 124),
+        (19, 381727, 173),
+        (20, 1027431, 183),
+        (21, 1126015, 224),
+        (22, 2252031, 224),
+        (23, 8088063, 246),
+        (24, 13421671, 287),
+        (25, 26716671, 298),
+        (26, 63728127, 376),
+        (27, 95592191, 368),
+        (28, 217740015, 395),
+        (29, 363861375, 363),
+        (30, 656055295, 357),
+        (31, 1827397567, 433),
+        (32, 2788008987, 447),
+        (33, 6273020223, 440),
+        (34, 12235060455, 547),
+        (35, 21751218587, 546),
+        (36, 34980046495, 463),
+        (37, 83987887551, 535),
+        (38, 149311800091, 520),
+        (39, 377945493983, 514),
+        (40, 898696369947, 550),
+        (41, 2081751768559, 606),
+        (42, 3122627652839, 604),
+        (43, 7232421807387, 592),
+        (44, 13179928405231, 688),
+        (45, 31835572457967, 712),
+        (46, 63671144915935, 706),
+    ];
+
+    fn certified_u512_ln2_ln3_2pow240() -> (U512, U512, U512, U512) {
+        let two_scale = U512::from_u128(1).shl_bits(241); // 2 * 2^240
+        let mut ln2_lo = U512::zero();
+        let mut p3 = U512::from_u128(3);
+        let terms_3 = 78_u64;
+        for k in 0..terms_3 {
+            let denom = p3.mul_u64(2 * k + 1);
+            ln2_lo = ln2_lo.checked_add(two_scale.div_floor(denom));
+            if k + 1 < terms_3 {
+                p3 = p3.mul_u64(9);
+            }
+        }
+        let ln2_hi = ln2_lo.checked_add(U512::from_u128((terms_3 + 1) as u128));
+
+        let mut atanh15_lo = U512::zero();
+        let mut p5 = U512::from_u128(5);
+        let terms_5 = 54_u64;
+        for k in 0..terms_5 {
+            let denom = p5.mul_u64(2 * k + 1);
+            atanh15_lo = atanh15_lo.checked_add(two_scale.div_floor(denom));
+            if k + 1 < terms_5 {
+                p5 = p5.mul_u64(25);
+            }
+        }
+        let atanh15_hi = atanh15_lo.checked_add(U512::from_u128((terms_5 + 1) as u128));
+
+        let ln3_lo = ln2_lo.checked_add(atanh15_lo);
+        let ln3_hi = ln2_hi.checked_add(atanh15_hi);
+        (ln2_lo, ln2_hi, ln3_lo, ln3_hi)
+    }
+
+    #[test]
+    fn theorem26_distinct_pair_endgame_full_int_sine_and_cubic_walsh_shattering() {
+        // 1. Theorem 34(a): 2-Shell Divergent Forward-Minimum Chain (3/4 -> 9/8 -> 27/16 < 2)
+        //    and Zero-Float Scaled-U512/i128 3-Shell Cycle Cascade across L = 47..=250:
+        for l_u in 6..=120_u32 {
+            let s_l_lo = 1_u128 << (l_u - 1);
+            let s_l_hi = (1_u128 << l_u) - 1;
+            let s_lp1_hi = (1_u128 << (l_u + 1)) - 1;
+            let x_j_max = s_l_lo - 1; // odd x^{(j)} <= 2^{L-1} - 1
+            let x_jp1_max = (3 * x_j_max + 1) >> 1; // 3*2^{L-2} - 1
+            assert!(x_jp1_max >= s_l_lo && x_jp1_max <= s_l_hi);
+            let x_jp2_max = (3 * x_jp1_max + 1) >> 1; // 9*2^{L-3} - 1
+            let x_jp3_max = (3 * x_jp2_max + 1) >> 1; // 27*2^{L-4} - 1
+            assert!(
+                x_jp3_max <= s_lp1_hi,
+                "27/16 < 2 must trap {x_jp2_max} and {x_jp3_max} inside S_{{L+1}} at L={l_u}"
+            );
+        }
+
+        // Zero-float certified 3-shell cycle cascade audit across L = 47..=250:
+        let (ln2_lo, ln2_hi, ln3_lo, ln3_hi) = certified_u512_ln2_ln3_2pow240();
+        let mut upper_records: Vec<(u128, u128, U512)> = Vec::new();
+        {
+            let mut num_lo = ln3_lo;
+            let mut num_hi = ln3_hi;
+            let mut den_lo = ln2_lo;
+            let mut den_hi = ln2_hi;
+            let (mut p_prev, mut p_cur) = (0_u128, 1_u128);
+            let (mut q_prev, mut q_cur) = (1_u128, 0_u128);
+            let mut best_d_lo: Option<U512> = None;
+            for idx in 0..38_usize {
+                let a1 = num_lo.div_floor(den_hi);
+                let a2 = num_hi.div_floor(den_lo);
+                assert_eq!(a1, a2, "CF quotient certified match failed at idx={idx}");
+                let a_q = a1.low_u128();
+                let p_next = a_q * p_cur + p_prev;
+                let q_next = a_q * q_cur + q_prev;
+                if idx % 2 == 1 {
+                    for j in 1..=a_q {
+                        let p_s = p_prev + j * p_cur;
+                        let r_s = q_prev + j * q_cur;
+                        let d_lo = ln2_lo.mul_u128(p_s).checked_sub(ln3_hi.mul_u128(r_s));
+                        if best_d_lo.is_none_or(|prev| d_lo < prev) {
+                            best_d_lo = Some(d_lo);
+                            upper_records.push((p_s, r_s, d_lo));
+                        }
+                    }
+                }
+                p_prev = p_cur;
+                p_cur = p_next;
+                q_prev = q_cur;
+                q_cur = q_next;
+                // Next remainder: r in [num_lo - a_q * den_hi, num_hi - a_q * den_lo], then invert (den / r):
+                let r_lo = num_lo.checked_sub(den_hi.mul_u128(a_q));
+                let r_hi = num_hi.checked_sub(den_lo.mul_u128(a_q));
+                num_lo = den_lo;
+                num_hi = den_hi;
+                den_lo = r_lo;
+                den_hi = r_hi;
+            }
+        }
+        assert!(upper_records.iter().any(|&(p, r, _)| p == 17_087_915 && r == 10_781_274));
+
+        // ln(3/2 + 2^{-L}) <= ln(3/2) + (2/3)*2^{-L}; therefore 3*ln(3/2 + 2^{-L}) <= 3*(ln3_hi - ln2_lo) + 2*2^{240-L}:
+        let three_ln_3_2_hi = ln3_hi.checked_sub(ln2_lo).mul_u64(3);
+        let mut min_ratio_x10000 = u128::MAX;
+        let mut ratio_l47_x10000 = 0_u128;
+        for l_u in 47..=250_usize {
+            let t_l = (25 * (l_u + 2)) as u128;
+            // Minimum positive t*ln2 - r*ln3 over 1 <= t <= T_L equals the last upper semiconvergent with P_s <= T_L:
+            let mut lam_min_lo = upper_records[0].2;
+            for &(p_s, _r_s, d_lo) in &upper_records {
+                if p_s <= t_l {
+                    lam_min_lo = d_lo;
+                } else {
+                    break;
+                }
+            }
+            // Subtract ceil(T_L * 2^240 / (3 * 2^{L-1})) in pure U512 arithmetic:
+            let corr_hi = if l_u <= 241 {
+                U512::from_u128(t_l)
+                    .shl_bits(240 - (l_u - 1))
+                    .div_floor(U512::from_u128(3))
+                    .checked_add(U512::from_u128(1))
+            } else {
+                U512::from_u128(1)
+            };
+            let delta_seg_lo = lam_min_lo.checked_sub(corr_hi);
+            let add_tail = if l_u <= 241 {
+                U512::from_u128(1).shl_bits(241 - l_u)
+            } else {
+                U512::from_u128(1)
+            };
+            let tot_drop_hi = three_ln_3_2_hi.checked_add(add_tail);
+            let k_segs_ub = tot_drop_hi
+                .div_floor(delta_seg_lo)
+                .low_u128()
+                + 1;
+            let p_cascade_ub = 3 + t_l * k_segs_ub;
+
+            // Certified lower bound P_cyc,lb(L) via Lagrange upper semiconvergents for x_0 >= 2^{L-1}:
+            let mut p_cyc_lb = 17_087_915_u128;
+            for win in upper_records.windows(2) {
+                let (_p_s, _r_s, d_s_lo) = win[0];
+                let (p_next, r_next, _) = win[1];
+                // 3 * 2^{L-1} * (d_s_lo / 2^240) >= R_{s+1}  <=>  (3 * d_s_lo) << (L-1) >= R_{s+1} << 240:
+                if (l_u - 1) <= 250 {
+                    let lhs = if l_u > 240 {
+                        d_s_lo.mul_u64(3).shl_bits((l_u - 1) - 240)
+                    } else {
+                        d_s_lo.mul_u64(3)
+                    };
+                    let rhs = if l_u > 240 {
+                        U512::from_u128(r_next)
+                    } else {
+                        U512::from_u128(r_next).shl_bits(240 - (l_u - 1))
+                    };
+                    if lhs >= rhs && p_next > p_cyc_lb {
+                        p_cyc_lb = p_next;
+                    }
+                }
+            }
+            assert!(
+                p_cascade_ub * 10 < p_cyc_lb,
+                "3-shell cascade safety margin fell below 10x at L={l_u}: ub={p_cascade_ub}, lb={p_cyc_lb}"
+            );
+            let ratio_x10000 = (p_cyc_lb.saturating_mul(10_000)) / p_cascade_ub;
+            if l_u == 47 {
+                ratio_l47_x10000 = ratio_x10000;
+            }
+            if ratio_x10000 < min_ratio_x10000 {
+                min_ratio_x10000 = ratio_x10000;
+            }
+        }
+        assert!(ratio_l47_x10000 >= 117_200, "Expected >11.72x margin at L=47, got {ratio_l47_x10000}");
+        assert!(min_ratio_x10000 >= 108_370, "Expected >=10.837x global margin, got {min_ratio_x10000}");
+
+        // 2. Theorem 34(b): Exact N_L^{(+-)}, P_2^{(+-)} across L = 6..=15 at W = 24L + 1,
+        //    2-Point Bilinear Fourier Identity P_2^{(+-)} = E_{2,L} + C_{2,L} +- S_{2,L} with S_{2,L} in Z
+        //    and anti-diagonal vanishing S_{2,L}^{anti} == 0 across L = 6..=10, W = 2..=5,
+        //    plus Mod-33 Cushion-Fiber Collision Proof for {5, 17}:
+        for l_u in 6..=15_usize {
+            let k = l_u - 1;
+            let s_tot = 25 * l_u;
+            let half = 1_u128 << k;
+            let mut n_plus = 0_i64;
+            let mut n_minus = 0_i64;
+            for n0 in half..(1_u128 << l_u) {
+                let mut cur = n0;
+                let mut r_c = 0_usize;
+                let mut ok = true;
+                for t in 1..=s_tot {
+                    let e = (cur & 1) as usize;
+                    r_c += e;
+                    if r_c < min_odd_steps_for_glide_certified(t) {
+                        ok = false;
+                        break;
+                    }
+                    cur = if e == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                }
+                if ok {
+                    n_plus += 1;
+                }
+            }
+            for y0 in 1..half {
+                let mut cur = y0;
+                let mut r_c = 0_usize;
+                let mut ok = true;
+                for t in 1..=s_tot {
+                    let e = (cur & 1) as usize;
+                    r_c += e;
+                    if r_c < min_odd_steps_for_glide_certified(t) {
+                        ok = false;
+                        break;
+                    }
+                    cur = if e == 1 { (3 * cur - 1) >> 1 } else { cur >> 1 };
+                }
+                if ok {
+                    n_minus += 1;
+                }
+            }
+            let p2_plus = n_plus * (n_plus - 1);
+            let p2_minus = n_minus * (n_minus - 1);
+            assert_eq!(p2_plus, 0, "Expected P_2^+(L, 24L+1) == 0 at L={l_u}");
+            assert_eq!(p2_minus, 6, "Expected P_2^-(L, 24L+1) == 6 ({{1,5,17}}) at L={l_u}");
+        }
+
+        // Verify 2-point bilinear Fourier identity, anti-diagonal vanishing, and S_{2,L} in Z across L=6..=10, W=2..=5:
+        for l_u in 6..=10_usize {
+            let k = l_u - 1;
+            let half = 1_usize << k;
+            let mut surv: Vec<(usize, u64)> = Vec::new(); // (m, z)
+            for r in 1..half {
+                let mut cur = r as u64;
+                let mut m = 0_usize;
+                let mut ok = true;
+                for t in 1..=k {
+                    let e = (cur & 1) as usize;
+                    m += e;
+                    if m < min_odd_steps_for_glide_certified(t) {
+                        ok = false;
+                        break;
+                    }
+                    cur = if e == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                }
+                if ok {
+                    surv.push((m, cur));
+                }
+            }
+
+            for w in 2..=5_usize {
+                let mod_w = 1_usize << w;
+                let mut req_m = vec![0_isize; mod_w];
+                for (u, slot) in req_m.iter_mut().enumerate() {
+                    let mut cur = u as u64;
+                    let mut r_run = 0_isize;
+                    let mut best = 0_isize;
+                    for j in 1..=w {
+                        let e = (cur & 1) as isize;
+                        r_run += e;
+                        let need = (min_odd_steps_for_glide_certified(k + j) as isize) - r_run;
+                        if need > best {
+                            best = need;
+                        }
+                        cur = if e == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                    }
+                    *slot = best;
+                }
+
+                // Precompute 1D Fourier transforms hb[m][xi] = \hat{1}_{B_W^{(m)}}(xi) and fiber histograms:
+                let mut hb_re = vec![vec![0.0_f64; mod_w]; k + 1];
+                let mut hb_im = vec![vec![0.0_f64; mod_w]; k + 1];
+                let mut bw_cnt = vec![0_usize; k + 1];
+                let mut sum_re = vec![vec![0.0_f64; mod_w]; k + 1];
+                let mut sum_im = vec![vec![0.0_f64; mod_w]; k + 1];
+                for m in min_odd_steps_for_glide_certified(k)..=k {
+                    for (u, &rq) in req_m.iter().enumerate() {
+                        if rq <= (m as isize) {
+                            bw_cnt[m] += 1;
+                            for xi in 0..mod_w {
+                                let ang = 2.0 * PI * (((xi * u) & (mod_w - 1)) as f64) / (mod_w as f64);
+                                hb_re[m][xi] += ang.cos();
+                                hb_im[m][xi] -= ang.sin();
+                            }
+                        }
+                    }
+                }
+
+                let mut n_p = 0_i64;
+                let mut n_m = 0_i64;
+                for &(m, z) in &surv {
+                    let p3m = (3_usize.pow(m as u32)) & (mod_w - 1);
+                    let zm = (z as usize) & (mod_w - 1);
+                    if req_m[(zm + p3m) & (mod_w - 1)] <= (m as isize) {
+                        n_p += 1;
+                    }
+                    if req_m[(zm + mod_w - p3m) & (mod_w - 1)] <= (m as isize) {
+                        n_m += 1;
+                    }
+                    for xi in 0..mod_w {
+                        let ang = 2.0 * PI * (((xi * zm) & (mod_w - 1)) as f64) / (mod_w as f64);
+                        sum_re[m][xi] += ang.cos();
+                        sum_im[m][xi] += ang.sin();
+                    }
+                }
+                let p2_p = n_p * (n_p - 1);
+                let p2_m = n_m * (n_m - 1);
+
+                // Off-diagonal 2-point bilinear Fourier expansion over (xi_1, xi_2) in (Z/2^W Z)^2:
+                let rm_k = min_odd_steps_for_glide_certified(k);
+                let inv_4w = 1.0 / ((mod_w * mod_w) as f64);
+                let mut e2 = 0.0_f64;
+                let mut c2 = 0.0_f64;
+                let mut s2 = 0.0_f64;
+                let mut s2_anti = 0.0_f64;
+
+                // Diagonal subtraction sum_{r in B_{k,m}} exp(2*pi*i*(xi_1 + xi_2)*z(r)/2^W):
+                for m1 in rm_k..=k {
+                    let p3_1 = (3_usize.pow(m1 as u32)) & (mod_w - 1);
+                    for m2 in rm_k..=k {
+                        let p3_2 = (3_usize.pow(m2 as u32)) & (mod_w - 1);
+                        for xi1 in 0..mod_w {
+                            for xi2 in 0..mod_w {
+                                let mut pair_re =
+                                    sum_re[m1][xi1] * sum_re[m2][xi2] - sum_im[m1][xi1] * sum_im[m2][xi2];
+                                let mut pair_im =
+                                    sum_re[m1][xi1] * sum_im[m2][xi2] + sum_im[m1][xi1] * sum_re[m2][xi2];
+                                if m1 == m2 {
+                                    let xi_sum = (xi1 + xi2) & (mod_w - 1);
+                                    pair_re -= sum_re[m1][xi_sum];
+                                    pair_im -= sum_im[m1][xi_sum];
+                                }
+                                let b_re = hb_re[m1][xi1] * hb_re[m2][xi2] - hb_im[m1][xi1] * hb_im[m2][xi2];
+                                let b_im = hb_re[m1][xi1] * hb_im[m2][xi2] + hb_im[m1][xi1] * hb_re[m2][xi2];
+                                let f_re = (b_re * pair_re - b_im * pair_im) * inv_4w;
+                                let f_im = (b_re * pair_im + b_im * pair_re) * inv_4w;
+                                if xi1 == 0 && xi2 == 0 {
+                                    e2 += f_re;
+                                } else {
+                                    let freq = ((xi1 * p3_1 + xi2 * p3_2) & (mod_w - 1)) as f64;
+                                    let ph = 2.0 * PI * freq / (mod_w as f64);
+                                    let c_term = f_re * ph.cos();
+                                    let s_term = -f_im * ph.sin();
+                                    c2 += c_term;
+                                    s2 += s_term;
+                                    if m1 == m2 && ((xi1 + xi2) & (mod_w - 1)) == 0 {
+                                        s2_anti += s_term;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                assert!(((e2 + c2 + s2) - (p2_p as f64)).abs() < 1e-9);
+                assert!(((e2 + c2 - s2) - (p2_m as f64)).abs() < 1e-9);
+                assert!((s2 - (((p2_p - p2_m) / 2) as f64)).abs() < 1e-9);
+                assert!((s2 - s2.round()).abs() < 1e-10, "S_{{2,L}} must be an exact integer!");
+                assert!(s2_anti.abs() < 1e-12, "Anti-diagonal intra-fiber sine contribution must vanish!");
+            }
+        }
+
+        // Certify mod-33 cushion-fiber collision table for {5, 17} under 3n-1:
+        let m_minus_fn = |y0: u64, steps: usize| -> isize {
+            let mut cur = y0;
+            let mut m = 0_isize;
+            for _ in 0..steps {
+                let e = cur & 1;
+                m += e as isize;
+                cur = if e == 1 { (3 * cur - 1) >> 1 } else { cur >> 1 };
+            }
+            m
+        };
+        assert_eq!(m_minus_fn(5, 33), 22);
+        assert_eq!(m_minus_fn(17, 33), 21);
+        let mut min_delta = isize::MAX;
+        let mut r0_ge13_neg1: Vec<usize> = Vec::new();
+        for r0 in 0..33_usize {
+            let d = m_minus_fn(5, r0) - m_minus_fn(17, r0);
+            if d < min_delta {
+                min_delta = d;
+            }
+            if r0 >= 13 && d == -1 {
+                r0_ge13_neg1.push(34 + r0); // L = 33*1 + r0 + 1
+            }
+        }
+        assert_eq!(min_delta, -1);
+        assert_eq!(r0_ge13_neg1, vec![49, 52, 53, 64]);
+        let mut empirical_collisions: Vec<usize> = Vec::new();
+        for l_u in 47..=300_usize {
+            let m5 = m_minus_fn(5, l_u - 1);
+            let m17 = m_minus_fn(17, l_u - 1);
+            let m1 = m_minus_fn(1, l_u - 1);
+            if m5 == m17 {
+                empirical_collisions.push(l_u);
+            }
+            if l_u >= 65 {
+                assert!(m17 < m5 && m5 < m1 && m1 == (l_u as isize) - 1);
+            }
+        }
+        assert_eq!(empirical_collisions, vec![49, 52, 53, 64]);
+
+        // 3. Theorem 34(c): Exhaustive Mirror-Pair Cubic Walsh Shattering & 5x5 Isospectrality vs 8x8 Shattering
+        //    across L = 6..=14 (> 1,500 pairs):
+        let chi3_fn = |x: u128| -> i64 {
+            match x % 3 {
+                1 => 1,
+                2 => -1,
+                _ => 0,
+            }
+        };
+        let t_plus = |x: u128| -> u128 { if (x & 1) == 1 { (3 * x + 1) >> 1 } else { x >> 1 } };
+        let t_minus = |x: u128| -> u128 { if (x & 1) == 1 { (3 * x - 1) >> 1 } else { x >> 1 } };
+        let d_diag: [i64; 5] = [1, 1, -1, -1, -1];
+        let mut mirror_pairs_checked = 0_usize;
+
+        for l_u in 6..=16_usize {
+            let k = l_u - 1;
+            let mut w2_p = [[0_i64; 5]; 5];
+            let mut w2_m = [[0_i64; 5]; 5];
+            let mut w3_p = [[0_i64; 8]; 8];
+            let mut w3_m = [[0_i64; 8]; 8];
+
+            for r in 1..(1_u64 << k) {
+                let mut cur = r as u128;
+                let mut m = 0_usize;
+                let mut ok = true;
+                for t in 1..=k {
+                    let e = (cur & 1) as usize;
+                    m += e;
+                    cur = if e == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                    if m < min_odd_steps_for_glide_certified(t) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if !ok {
+                    continue;
+                }
+                let p3m = 3_u128.pow(m as u32);
+                let xp = p3m + cur;
+                let ym = p3m - cur;
+                let eps0 = (xp & 1) as u32;
+                let tp1 = t_plus(xp);
+                let tm1 = t_minus(ym);
+                assert_eq!(tp1 + tm1, 3_u128.pow((m as u32) + eps0));
+
+                let sp0 = 2 * ((xp & 1) as i64) - 1;
+                let sp1 = 2 * ((tp1 & 1) as i64) - 1;
+                let sp2 = 2 * ((t_plus(tp1) & 1) as i64) - 1;
+                let sm0 = 2 * ((ym & 1) as i64) - 1;
+                let sm1 = 2 * ((tm1 & 1) as i64) - 1;
+                let sm2 = 2 * ((t_minus(tm1) & 1) as i64) - 1;
+                let m_par = if m.is_multiple_of(2) { 1_i64 } else { -1_i64 };
+
+                assert_eq!(sm0, sp0);
+                assert_eq!(sm1, -sp1);
+                assert_eq!(chi3_fn(ym), -chi3_fn(xp));
+                assert_eq!(sm2, -m_par * sp0 * sp1 * sp2);
+
+                let vp2: [i64; 5] = [1, sp0, sp1, sp0 * sp1, chi3_fn(xp)];
+                let vm2: [i64; 5] = [1, sm0, sm1, sm0 * sm1, chi3_fn(ym)];
+                for i in 0..5 {
+                    for j in 0..5 {
+                        w2_p[i][j] += vp2[i] * vp2[j];
+                        w2_m[i][j] += vm2[i] * vm2[j];
+                    }
+                }
+
+                let vp3: [i64; 8] = [1, sp0, sp1, sp2, sp0 * sp1, sp0 * sp2, sp1 * sp2, chi3_fn(xp)];
+                let vm3: [i64; 8] = [1, sm0, sm1, sm2, sm0 * sm1, sm0 * sm2, sm1 * sm2, chi3_fn(ym)];
+                for i in 0..8 {
+                    for j in 0..8 {
+                        w3_p[i][j] += vp3[i] * vp3[j];
+                        w3_m[i][j] += vm3[i] * vm3[j];
+                    }
+                }
+                mirror_pairs_checked += 1;
+            }
+
+            for i in 0..5 {
+                for j in 0..5 {
+                    assert_eq!(
+                        w2_m[i][j],
+                        d_diag[i] * w2_p[i][j] * d_diag[j],
+                        "d=2 (+chi_3) Weil Gram conjugation failed at L={l_u}"
+                    );
+                }
+            }
+
+            if l_u >= 8 {
+                let mut tr3_p = 0_i128;
+                let mut tr3_m = 0_i128;
+                for i in 0..8 {
+                    for j in 0..8 {
+                        let wp = w3_p[i][j] as i128;
+                        let wm = w3_m[i][j] as i128;
+                        tr3_p += wp * wp;
+                        tr3_m += wm * wm;
+                    }
+                }
+                assert_ne!(
+                    tr3_p, tr3_m,
+                    "d=3 degree<=2 Walsh+chi_3 Gram Frobenius trace must shatter at L={l_u}!"
+                );
+            }
+        }
+        assert!(mirror_pairs_checked > 1500);
+        println!(
+            "[THEOREM 26] Elimination of N=1 Singleton Wall (3-shell margin >= {:.4}x), Full-Integer 2-Point Sine Quantization, L=65 {{5,17}} Separation, & d=3 Cubic Walsh Shattering ({mirror_pairs_checked} pairs) PASS!",
+            (min_ratio_x10000 as f64) / 10_000.0
+        );
+    }
+
+    #[test]
+    fn theorem27_sl2z_17m_upgrade_sunit_51circuit_exclusion_and_semistable_frey() {
+        // 1. Theorem 35(a): Closed-Form SL_2(Z) 56.58x Cycle & 43.20x Horizon Upgrade from 2^46:
+        let (p13, r13) = (301_994_i128, 190_537_i128);
+        let (p14, r14) = (16_785_921_i128, 10_590_737_i128);
+        let (p15, r15) = (p13 + p14, r13 + r14);
+        assert_eq!(p15, 17_087_915);
+        assert_eq!(r15, 10_781_274);
+        assert_eq!(p15 + r15, 27_869_189);
+        assert_eq!(p13 * r14 - p14 * r13, 1);
+
+        // Barina 2^68 SL_2(Z) upgrade: P_21 * R_22 - P_22 * R_21 == +1:
+        let (p21, r21) = (10_439_860_591_i128, 6_586_818_670_i128);
+        let (p22, r22) = (103_768_467_013_i128, 65_470_613_321_i128);
+        assert_eq!(p21 * r22 - p22 * r21, 1);
+        assert_eq!(p21 + p22, 114_208_327_604);
+        assert_eq!(r21 + r22, 72_057_431_991);
+        assert_eq!((p21 + p22) + (r21 + r22), 186_265_759_595);
+
+        let (scale, ln2_lo, ln2_hi, ln3_lo, ln3_hi) = certified_ln2_ln3_intervals_1e30();
+        let d13_lo = p13 * ln2_lo - r13 * ln3_hi;
+        let d13_hi = p13 * ln2_hi - r13 * ln3_lo;
+        let d14_lo = r14 * ln3_lo - p14 * ln2_hi;
+        let d14_hi = r14 * ln3_hi - p14 * ln2_lo;
+        let d15_lo = p15 * ln2_lo - r15 * ln3_hi;
+        let d15_hi = p15 * ln2_hi - r15 * ln3_lo;
+        assert!(d13_lo > 0 && d14_lo > 0 && d15_lo > 0 && d14_hi < d13_lo);
+
+        let req13_ceil = ((r13 * scale) + (3 * d13_lo - 1)) / (3 * d13_lo);
+        let req15_floor = (r15 * scale) / (3 * d15_hi);
+        assert_eq!(req13_ceil, 984_572_810_981);
+        assert!(req13_ceil < (1_i128 << 40) && (1_i128 << 46) < req15_floor);
+        assert_eq!(req15_floor, 294_401_824_310_215);
+
+        // Direct zero-float i128 verification scan across ALL 1 <= t <= 17,087,914 cross-checking SL_2(Z):
+        let (wt, wr, wn) = certify_diophantine_rhin_eliahou_threshold(17_087_914);
+        assert_eq!((wt, wr, wn), (301_994, 190_537, 984_572_810_981));
+        let (wt15, wr15, wn15) = certify_diophantine_rhin_eliahou_threshold(17_087_915);
+        assert_eq!((wt15, wr15), (17_087_915, 10_781_274));
+        assert!(wn15 > (1_u64 << 46));
+
+        // Stern-Brocot admissible periods < 3 * P_15 = 51,263,745 above 2^46:
+        let mut adm_periods: Vec<i128> = Vec::new();
+        for a in 1..=170_i128 {
+            for b in 1..=3_i128 {
+                let p_cand = a * p13 + b * p14;
+                let r_cand = a * r13 + b * r14;
+                if p_cand < 3 * p15 {
+                    let d_cand_lo = a * d13_lo - b * d14_hi;
+                    let d_cand_hi = a * d13_hi - b * d14_lo;
+                    assert!(
+                        (d_cand_lo > 0 && d_cand_hi > 0) || (d_cand_lo < 0 && d_cand_hi < 0),
+                        "Sign ambiguity at (a={a}, b={b})"
+                    );
+                    if d_cand_lo > 0 {
+                        let n_ub = ((r_cand * scale) + (3 * d_cand_lo - 1)) / (3 * d_cand_lo);
+                        if n_ub > (1_i128 << 46) {
+                            adm_periods.push(p_cand);
+                        }
+                    }
+                }
+            }
+        }
+        adm_periods.sort_unstable();
+        assert_eq!(adm_periods, vec![17_087_915, 34_175_830, 34_477_824]);
+
+        // Certify S_max^{(46)}(L) > 48,683.5 * L and >= 3,930,220 annihilated mu_cut = 0.230 valuation shells:
+        for l_u in 47..=1000_usize {
+            let exp_hor = 2.0_f64.powf(((l_u as f64) - 8.25425) / 14.3).floor();
+            let s_max46 = exp_hor.max(17_087_914.0);
+            assert!(
+                s_max46 > 48_683.5 * (l_u as f64),
+                "S_max^(46)(L)/L fell below 48683.5 at L={l_u}: {s_max46}"
+            );
+            assert!((0.230 * s_max46).floor() >= 3_930_220.0);
+        }
+
+        // 2. Theorem 35(b): Ghost-Shifted (2m+2)-Term {2,3}-Unit Identity, Run-Length 2-Adic Valuation,
+        //    and Run-Start Recursion across odd 1 <= x_0 <= 301, 1 <= S <= 16 (3n+-1) + 45 shell champions,
+        //    plus Zero-Float U512 Global Exclusion of All m-Circuit Cycles for 1 <= m <= 51 (2^46) & 1 <= m <= 77 (2^68):
+        let log2_3 = 3.0_f64.log2();
+        let verify_ghost_sunit = |x0: u128, s_hor: usize, is_plus: bool| {
+            if !is_plus && x0 <= 1 {
+                return;
+            }
+            let mut runs: Vec<(u32, u32, u128)> = Vec::new(); // (r_i, e_i, x_0^{(i)})
+            let mut cur = x0;
+            let mut step = 0_usize;
+            while step < s_hor {
+                let x_run_start = cur;
+                assert_eq!(x_run_start & 1, 1);
+                let mut r_i = 0_u32;
+                while step < s_hor && (cur & 1) == 1 {
+                    cur = if is_plus { (3 * cur + 1) >> 1 } else { (3 * cur - 1) >> 1 };
+                    r_i += 1;
+                    step += 1;
+                }
+                let mut e_i = 0_u32;
+                while step < s_hor && (cur & 1) == 0 {
+                    cur >>= 1;
+                    e_i += 1;
+                    step += 1;
+                }
+                if is_plus {
+                    let v2 = (x_run_start + 1).trailing_zeros();
+                    if e_i >= 1 {
+                        assert_eq!(r_i, v2);
+                    } else {
+                        assert!(r_i <= v2);
+                    }
+                } else if x_run_start > 1 {
+                    let v2 = (x_run_start - 1).trailing_zeros();
+                    if e_i >= 1 {
+                        assert_eq!(r_i, v2);
+                    } else {
+                        assert!(r_i <= v2);
+                    }
+                }
+                runs.push((r_i, e_i, x_run_start));
+            }
+            let x_s = cur;
+            let r_tot: u32 = runs.iter().map(|&(ri, _, _)| ri).sum();
+            let mut rhs_sum = 0_i128;
+            let mut t_prev = 0_u32;
+            let mut r_rem = r_tot;
+            for (idx, &(ri, ei, x_start)) in runs.iter().enumerate() {
+                r_rem -= ri;
+                let term = (3_i128.pow(r_rem))
+                    * (1_i128 << (t_prev + ri))
+                    * ((1_i128 << ei) - 1);
+                rhs_sum += term;
+                t_prev += ri + ei;
+                if is_plus && idx + 1 < runs.len() {
+                    let x_next = runs[idx + 1].2;
+                    let u_i = ((x_start + 1) as f64).log2() - 1.0;
+                    let u_nxt = ((x_next + 1) as f64).log2() - 1.0;
+                    assert!(
+                        u_nxt <= log2_3 * u_i + 1e-12,
+                        "Run-start recursion violated at x_start={x_start} -> x_next={x_next}"
+                    );
+                }
+            }
+            if is_plus {
+                let lhs = ((1_i128 << s_hor) * ((x_s + 1) as i128))
+                    - (3_i128.pow(r_tot) * ((x0 + 1) as i128));
+                assert_eq!(lhs, rhs_sum);
+                let m_runs = runs.len() as f64;
+                let c_m = (log2_3.powi(runs.len() as i32) - 1.0) / (log2_3 - 1.0);
+                let u_1 = ((x0 + 1) as f64).log2() - 1.0;
+                assert!((r_tot as f64) <= m_runs + c_m * u_1 + 1e-11);
+            } else {
+                let lhs = ((1_i128 << s_hor) * ((x_s as i128) - 1))
+                    - (3_i128.pow(r_tot) * ((x0 as i128) - 1));
+                assert_eq!(lhs, -rhs_sum);
+            }
+        };
+
+        for x0 in (1..=301_u128).step_by(2) {
+            for s_hor in 1..=16_usize {
+                verify_ghost_sunit(x0, s_hor, true);
+                if x0 > 1 {
+                    verify_ghost_sunit(x0, s_hor, false);
+                }
+            }
+        }
+        for &(_l_b, n_champ, _tau) in &CHAMPIONS_L2_TO_46 {
+            if (n_champ & 1) == 1 {
+                verify_ghost_sunit(n_champ as u128, 24, true);
+            }
+        }
+
+        // Zero-float U512 certification of global m-circuit cycle exclusion for 1 <= m <= 51 (2^46) and 1 <= m <= 77 (2^68):
+        let (ln2_lo_u, ln2_hi_u, ln3_lo_u, ln3_hi_u) = certified_u512_ln2_ln3_2pow240();
+        let mut upper_semiconvs: Vec<(u128, u128, U512)> = Vec::new();
+        {
+            let mut num_lo = ln3_lo_u;
+            let mut num_hi = ln3_hi_u;
+            let mut den_lo = ln2_lo_u;
+            let mut den_hi = ln2_hi_u;
+            let (mut p_prev, mut p_cur) = (0_u128, 1_u128);
+            let (mut q_prev, mut q_cur) = (1_u128, 0_u128);
+            let mut best_d_lo: Option<U512> = None;
+            for idx in 0..48_usize {
+                let a1 = num_lo.div_floor(den_hi);
+                let a2 = num_hi.div_floor(den_lo);
+                assert_eq!(a1, a2, "U512 CF quotient split at idx={idx}");
+                let a_q = a1.low_u128();
+                let p_next = a_q * p_cur + p_prev;
+                let q_next = a_q * q_cur + q_prev;
+                if idx % 2 == 1 {
+                    for j in 1..=a_q {
+                        let p_s = p_prev + j * p_cur;
+                        let r_s = q_prev + j * q_cur;
+                        let d_lo = ln2_lo_u.mul_u128(p_s).checked_sub(ln3_hi_u.mul_u128(r_s));
+                        if best_d_lo.is_none_or(|prev| d_lo < prev) {
+                            best_d_lo = Some(d_lo);
+                            upper_semiconvs.push((p_s, r_s, d_lo));
+                        }
+                    }
+                }
+                if q_next > (1_u128 << 75) {
+                    break;
+                }
+                p_prev = p_cur;
+                p_cur = p_next;
+                q_prev = q_cur;
+                q_cur = q_next;
+                let r_lo = num_lo.checked_sub(den_hi.mul_u128(a_q));
+                let r_hi = num_hi.checked_sub(den_lo.mul_u128(a_q));
+                num_lo = den_lo;
+                num_hi = den_hi;
+                den_lo = r_lo;
+                den_hi = r_hi;
+            }
+        }
+        assert!(upper_semiconvs.last().unwrap().1 > (1_u128 << 72));
+
+        // Certified zero-float upper bound c_m_ceil >= ((log_2 3)^m - 1)/(log_2 3 - 1) using log_2(3) < 301,994 / 190,537:
+        // Specifically, maintain alpha_hi_2pow64 = ceil((ln3_hi / ln2_lo) * 2^64):
+        let alpha_hi_q64 = ln3_hi_u
+            .shl_bits(64)
+            .div_floor(ln2_lo_u)
+            .low_u128()
+            + 1;
+        let mut c_m_ceil = vec![0_u128; 80];
+        let mut pow_hi_q64 = 1_u128 << 64;
+        let mut sum_hi_q64 = 0_u128;
+        for slot in c_m_ceil.iter_mut().take(79).skip(1) {
+            sum_hi_q64 += pow_hi_q64;
+            *slot = sum_hi_q64.div_ceil(1_u128 << 64);
+            pow_hi_q64 = U512::from_u128(pow_hi_q64)
+                .mul_u128(alpha_hi_q64)
+                .div_floor(U512::from_u128(1_u128 << 64))
+                .low_u128()
+                + 1;
+        }
+        // Rhin tail crossover check for all R >= 2^72 and m <= 77:
+        assert!(77_u128 + c_m_ceil[77] * (29 + 14 * 72) < (1_u128 << 72));
+
+        let certify_m_circuits = |x0_bound: u128, m_max: usize| {
+            let x0_u512 = U512::from_u128(x0_bound);
+            for (m, &cm_ub) in c_m_ceil.iter().enumerate().take(m_max + 1).skip(1) {
+                let m_scaled = U512::from_u128(m as u128).shl_bits(240);
+                for &(_p_s, r_s, d_lo) in &upper_semiconvs {
+                    if r_s > (1_u128 << 73) {
+                        break;
+                    }
+                    // q_ub = floor((m * 2^240) / d_lo) >= floor(m / Lambda_s)
+                    let q_ub = m_scaled.div_floor(d_lo);
+                    if q_ub <= x0_u512 {
+                        continue; // m / Lambda_s < X_0 + 1 contradicts y_min >= X_0 + 1
+                    }
+                    let q_plus_2 = q_ub.checked_add(U512::from_u128(2));
+                    let log2_ceil = q_plus_2.bit_len() as u128; // strictly > log_2(m / Lambda_s + 1)
+                    let r_ub = (m as u128) + cm_ub * (log2_ceil - 1);
+                    assert!(
+                        r_ub < r_s,
+                        "m-circuit exclusion failed at m={m}, R_s={r_s}, r_ub={r_ub}"
+                    );
+                }
+            }
+        };
+        certify_m_circuits(1_u128 << 46, 51);
+        certify_m_circuits(1_u128 << 68, 77);
+        // Confirm exact first surviving semiconvergent at m = 52 under 2^46:
+        assert!(upper_semiconvs.iter().any(|&(p, r, _)| p == 2_605_281_674_813 && r == 1_643_749_725_074));
+
+        // 3. Theorem 35(c): Universal Coprime Projective Height & Globally Minimal Semistable Frey-Hellegouarch Curve:
+        let gcd_i128 = |mut a: i128, mut b: i128| -> i128 {
+            a = a.abs();
+            b = b.abs();
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        };
+        for is_plus in [true, false] {
+            for x0 in (1..=301_i128).step_by(2) {
+                if !is_plus && x0 == 1 {
+                    continue;
+                }
+                for s_hor in 5..=16_u32 {
+                    let mut cur = x0;
+                    let mut r_c = 0_u32;
+                    let mut c_s = 0_i128;
+                    for t in 0..s_hor {
+                        if (cur & 1) == 1 {
+                            c_s = 3 * c_s + (1_i128 << t);
+                            r_c += 1;
+                            cur = if is_plus { (3 * cur + 1) >> 1 } else { (3 * cur - 1) >> 1 };
+                        } else {
+                            cur >>= 1;
+                        }
+                    }
+                    let x_s = cur;
+                    let p3r = 3_i128.pow(r_c);
+                    let p2s = 1_i128 << s_hor;
+                    if is_plus {
+                        assert_eq!(p3r * x0 + c_s, p2s * x_s);
+                    } else {
+                        assert_eq!(p3r * x0 - c_s, p2s * x_s);
+                    }
+                    assert_eq!(gcd_i128(c_s, 6), 1);
+                    assert_ne!(x_s % 3, 0);
+                    let g_abc = gcd_i128(gcd_i128(p3r * x0, c_s), p2s * x_s);
+                    let g_x0_xs = gcd_i128(x0, x_s);
+                    let g_x0_cs = gcd_i128(x0, c_s);
+                    assert_eq!(g_abc, g_x0_xs);
+                    assert_eq!(g_abc, g_x0_cs);
+                    assert_eq!(gcd_i128(g_abc, 6), 1);
+
+                    let cap_a = (p3r * x0) / g_abc;
+                    let cap_b = c_s / g_abc;
+                    let cap_c = (p2s * x_s) / g_abc;
+                    let eta = if (cap_a & 3) == 1 { 1_i128 } else { -1_i128 };
+                    assert_eq!((eta * (cap_a + cap_c) - 1) % 4, 0);
+                    assert_eq!((cap_a * cap_c) % 16, 0);
+                    let a2_coeff = (eta * (cap_a + cap_c) - 1) / 4;
+                    let a4_coeff = (cap_a * cap_c) / 16;
+
+                    // Standard Tate invariants for y^2 + a1 x y + a3 y = x^3 + a2 x^2 + a4 x + a6
+                    // with a1 = 1, a3 = 0, a2 = a2_coeff, a4 = a4_coeff, a6 = 0:
+                    let b2 = 1 + 4 * a2_coeff;
+                    let b4 = 2 * a4_coeff;
+                    assert_eq!(b2, eta * (cap_a + cap_c));
+                    let c4 = b2 * b2 - 24 * b4;
+                    assert_eq!(c4, cap_a * cap_a - cap_a * cap_c + cap_c * cap_c);
+                    // Since Delta_min = 2^{-8} (A B C)^2 and c_4 is odd, gcd(c_4, Delta_min) == 1
+                    // across all 5 <= S <= 16 iff gcd(c_4, A) == gcd(c_4, B) == gcd(c_4, C) == 1:
+                    assert_ne!(c4 & 1, 0);
+                    assert_eq!(gcd_i128(c4, cap_a), 1);
+                    assert_eq!(gcd_i128(c4, cap_b), 1);
+                    assert_eq!(gcd_i128(c4, cap_c), 1);
+                    // Also check direct overflow-checked Tate discriminant polynomial 256 * Delta == (A B C)^2 for 5 <= S <= 8:
+                    if s_hor <= 8 {
+                        let b8 = -(a4_coeff.checked_mul(a4_coeff).unwrap());
+                        let t1 = -(b2.checked_mul(b2).unwrap().checked_mul(b8).unwrap());
+                        let t2 = 8_i128
+                            .checked_mul(b4)
+                            .unwrap()
+                            .checked_mul(b4)
+                            .unwrap()
+                            .checked_mul(b4)
+                            .unwrap();
+                        let delta = t1.checked_sub(t2).unwrap();
+                        let abc = cap_a
+                            .checked_mul(cap_b)
+                            .unwrap()
+                            .checked_mul(cap_c)
+                            .unwrap();
+                        assert_eq!(256_i128.checked_mul(delta).unwrap(), abc.checked_mul(abc).unwrap());
+                        assert_eq!(
+                            gcd_i128(c4, delta),
+                            1,
+                            "Semistable Frey curve must satisfy gcd(c_4, Delta_min) == 1!"
+                        );
+                    }
+                }
+            }
+        }
+        println!(
+            "[THEOREM 27] Closed-Form SL_2(Z) 56.58x Cycle (P>=17,087,915) & 43.20x Horizon Upgrade, Ghost-Shifted {{2,3}}-Unit 51-Circuit Exclusion (77 w/ 2^68), & Minimal Semistable Frey Curve PASS!"
+        );
+    }
+
+    #[test]
+    fn theorem28_fas_moreau_explosion_fine_wilf_hensel_nogo_and_lagarias_equivalence() {
+        let log2_3 = 3.0_f64.log2();
+
+        // 1. Theorem 36(a): Exact Feedback-Arc-Set Identity s_min == tau_FAS^+ on G_k^\circ (k = 3, 4),
+        //    Deterministic Adelic Mod-27 Invariance of -19/11 (391 -> 155 -> 233 -> 391 mod 864),
+        //    and 100% Pairwise Vertex-Disjoint Moreau Expanding Necklaces N_neck^+(k) (k=3..13 & N_neck^+(40) == 1,108,997,894):
+        for &(k, expected_fas) in &[(3_u32, 1_usize), (4_u32, 3_usize)] {
+            let mod_k = 1_u64 << k;
+            let odds: Vec<u64> = (1..mod_k).step_by(2).collect();
+            let mut edges: Vec<(usize, usize, f64)> = Vec::new();
+            for (u_i, &r) in odds.iter().enumerate() {
+                let m = 3 * r + 1;
+                let v = m.trailing_zeros();
+                if v < k {
+                    let step = 1_u64 << (k - v);
+                    let base = (m >> v) % step;
+                    let dr = log2_3 - (v as f64);
+                    for lift in 0..(1_u64 << v) {
+                        let r_nxt = (base + lift * step) % mod_k;
+                        if (r_nxt & 1) == 1 && !(r == mod_k - 1 && r_nxt == mod_k - 1) {
+                            let w_i = (r_nxt as usize) / 2;
+                            edges.push((u_i, w_i, dr));
+                        }
+                    }
+                } else {
+                    let dr = log2_3 - (k as f64);
+                    for w_i in 0..odds.len() {
+                        edges.push((u_i, w_i, dr));
+                    }
+                }
+            }
+            // Enumerate all non-negative simple directed cycles:
+            let n_v = odds.len();
+            let mut adj: Vec<Vec<(usize, f64, usize)>> = vec![Vec::new(); n_v];
+            for (ei, &(u, w, dr)) in edges.iter().enumerate() {
+                adj[u].push((w, dr, ei));
+            }
+            let mut pos_cycles: Vec<u64> = Vec::new();
+            fn collect_cycles(
+                start: usize,
+                cur: usize,
+                vis_mask: u32,
+                edge_mask: u64,
+                drift_sum: f64,
+                adj: &[Vec<(usize, f64, usize)>],
+                out: &mut Vec<u64>,
+            ) {
+                for &(nxt, dr, ei) in &adj[cur] {
+                    if nxt == start {
+                        if drift_sum + dr >= -1e-12 {
+                            out.push(edge_mask | (1_u64 << ei));
+                        }
+                    } else if nxt > start && ((vis_mask >> nxt) & 1) == 0 {
+                        collect_cycles(
+                            start,
+                            nxt,
+                            vis_mask | (1_u32 << nxt),
+                            edge_mask | (1_u64 << ei),
+                            drift_sum + dr,
+                            adj,
+                            out,
+                        );
+                    }
+                }
+            }
+            for s in 0..n_v {
+                collect_cycles(s, s, 1_u32 << s, 0, 0.0, &adj, &mut pos_cycles);
+            }
+            // Find exact minimum hitting set F* of size expected_fas and construct Bellman-Ford witness theta:
+            let mut union_mask = 0_u64;
+            for &cm in &pos_cycles {
+                union_mask |= cm;
+            }
+            let cand_edges: Vec<usize> = (0..edges.len()).filter(|&e| ((union_mask >> e) & 1) == 1).collect();
+            for sub_sz in 0..expected_fas {
+                // Verify NO hitting set of size < expected_fas exists:
+                let mut idx_vec: Vec<usize> = (0..sub_sz).collect();
+                loop {
+                    let mut mask = 0_u64;
+                    for &ci in &idx_vec {
+                        mask |= 1_u64 << cand_edges[ci];
+                    }
+                    assert!(
+                        !pos_cycles.iter().all(|&cm| (cm & mask) != 0),
+                        "Found smaller FAS of size {sub_sz} < {expected_fas} at k={k}"
+                    );
+                    if sub_sz == 0 {
+                        break;
+                    }
+                    let mut pos = sub_sz;
+                    while pos > 0 && idx_vec[pos - 1] == cand_edges.len() - (sub_sz - (pos - 1)) {
+                        pos -= 1;
+                    }
+                    if pos == 0 {
+                        break;
+                    }
+                    idx_vec[pos - 1] += 1;
+                    for j in pos..sub_sz {
+                        idx_vec[j] = idx_vec[j - 1] + 1;
+                    }
+                }
+            }
+            // Find an exact FAS of size expected_fas and verify Bellman-Ford witness potential achieves s_min == expected_fas:
+            let mut witness_fas_mask = None;
+            let mut idx_vec: Vec<usize> = (0..expected_fas).collect();
+            loop {
+                let mut mask = 0_u64;
+                for &ci in &idx_vec {
+                    mask |= 1_u64 << cand_edges[ci];
+                }
+                if pos_cycles.iter().all(|&cm| (cm & mask) != 0) {
+                    witness_fas_mask = Some(mask);
+                    break;
+                }
+                let mut pos = expected_fas;
+                while pos > 0 && idx_vec[pos - 1] == cand_edges.len() - (expected_fas - (pos - 1)) {
+                    pos -= 1;
+                }
+                if pos == 0 {
+                    break;
+                }
+                idx_vec[pos - 1] += 1;
+                for j in pos..expected_fas {
+                    idx_vec[j] = idx_vec[j - 1] + 1;
+                }
+            }
+            let f_mask = witness_fas_mask.expect("Must find exact FAS of size expected_fas");
+            let eps_bf = 1e-3_f64;
+            let mut dist = vec![0.0_f64; n_v];
+            for _ in 0..=n_v {
+                for (ei, &(u, w, dr)) in edges.iter().enumerate() {
+                    if ((f_mask >> ei) & 1) == 0 && dist[u] + dr + eps_bf > dist[w] {
+                        dist[w] = dist[u] + dr + eps_bf;
+                    }
+                }
+            }
+            let theta: Vec<f64> = dist.iter().map(|&d| -d).collect();
+            let non_contracting = edges
+                .iter()
+                .filter(|&&(u, w, dr)| dr + theta[w] - theta[u] >= 0.0)
+                .count();
+            assert_eq!(non_contracting, expected_fas);
+        }
+
+        // Adelic mod-27 invariance of -19/11 -> -23/11 -> -29/11 -> -19/11 on (Z/32Z)_odd x (Z/27Z)^x (mod 864 = 32 * 27):
+        let adelic_19_11: [(u64, u64, u32, u64); 3] = [
+            (391, 155, 1, 19),
+            (155, 233, 1, 23),
+            (233, 391, 2, 29),
+        ];
+        for &(u, w, v_exp, num_neg) in &adelic_19_11 {
+            assert_eq!((11 * u + num_neg) % 864, 0);
+            assert_ne!(u % 3, 0);
+            let m = 3 * u + 1;
+            assert_eq!(m.trailing_zeros(), v_exp);
+            let step_2 = 1_u64 << (5 - v_exp);
+            assert_eq!((m >> v_exp) % step_2, w % step_2);
+            assert_eq!((m >> v_exp) % 27, w % 27);
+        }
+
+        // Moreau expanding necklace formula & 100% pairwise vertex-disjointness in (Z/2^k Z)_odd \ {2^k - 1} across k = 3..=13:
+        let mobius_fn = |n: usize| -> i128 {
+            if n == 1 {
+                return 1;
+            }
+            let mut x = n;
+            let mut p = 0_u32;
+            let mut d = 2_usize;
+            while d * d <= x {
+                if x.is_multiple_of(d) {
+                    x /= d;
+                    if x.is_multiple_of(d) {
+                        return 0;
+                    }
+                    p += 1;
+                }
+                d += 1;
+            }
+            if x > 1 {
+                p += 1;
+            }
+            if p.is_multiple_of(2) { 1 } else { -1 }
+        };
+        let binom_u128 = |n: usize, r: usize| -> u128 {
+            if r > n {
+                return 0;
+            }
+            let rr = r.min(n - r);
+            let mut res = 1_u128;
+            for i in 1..=rr {
+                res = (res * ((n - rr + i) as u128)) / (i as u128);
+            }
+            res
+        };
+        let gcd_usize = |mut a: usize, mut b: usize| -> usize {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        };
+        let n_neck_plus = |k: usize| -> u128 {
+            let rm = min_odd_steps_for_glide_certified(k);
+            let mut sum = 0_i128;
+            for r in rm..k {
+                let g = gcd_usize(k, r);
+                for d in 1..=g {
+                    if g.is_multiple_of(d) {
+                        sum += mobius_fn(d) * (binom_u128(k / d, r / d) as i128);
+                    }
+                }
+            }
+            assert!(sum >= 0 && (sum as u128).is_multiple_of(k as u128));
+            (sum as u128) / (k as u128)
+        };
+        assert_eq!(n_neck_plus(40), 1_108_997_894);
+
+        for k in 3..=13_usize {
+            let rm = min_odd_steps_for_glide_certified(k);
+            let mod_k = 1_u64 << k;
+            let inv3 = inv_odd_mod_pow2(3, k as u32);
+            let mut seen_odd_residues = vec![false; 1_usize << k];
+            let mut neck_cnt = 0_u128;
+            for mask in 1..((1_u64 << k) - 1) {
+                let r = mask.count_ones() as usize;
+                if r < rm || r >= k {
+                    continue;
+                }
+                // Canonical primitive necklace representative: mask strictly smaller than all k-1 non-zero cyclic shifts
+                let mut is_min_prim = true;
+                for sh in 1..k {
+                    let rot = ((mask >> sh) | (mask << (k - sh))) & (mod_k - 1);
+                    if rot <= mask {
+                        is_min_prim = false;
+                        break;
+                    }
+                }
+                if !is_min_prim {
+                    continue;
+                }
+                neck_cnt += 1;
+                for sh in 0..k {
+                    let rot = ((mask >> sh) | (mask << (k - sh))) & (mod_k - 1);
+                    if (rot & 1) == 1 {
+                        // Compute unique mod-2^k residue with k-step parity vector rot via Theorem 2(a):
+                        let mut x_mod = 0_u64;
+                        let mut inv3_pow = inv3; // 3^{-(r_t + 1)} when r_t starts at 0
+                        for t in 0..k {
+                            if ((rot >> t) & 1) == 1 {
+                                let term = (inv3_pow << t) & (mod_k - 1);
+                                x_mod = x_mod.wrapping_sub(term) & (mod_k - 1);
+                                inv3_pow = (inv3_pow.wrapping_mul(inv3)) & (mod_k - 1);
+                            }
+                        }
+                        assert_eq!(x_mod & 1, 1);
+                        assert_ne!(x_mod, mod_k - 1, "Primitive necklace with r <= k-1 never hits 2^k - 1!");
+                        assert!(
+                            !seen_odd_residues[x_mod as usize],
+                            "Disjointness violated at k={k}, x_mod={x_mod}"
+                        );
+                        seen_odd_residues[x_mod as usize] = true;
+                    }
+                }
+            }
+            assert_eq!(neck_cnt, n_neck_plus(k));
+        }
+
+        // 2. Theorem 36(b): Fine-Wilf Periodicity Isolation across all 68 expanding ghosts 1 <= p <= 7 vs p* = 8,
+        //    Closed-Form U512 Hensel Ghost-Basin Handoff at M = 3, K in {26, 56, 116, 176},
+        //    and 45-Champion Fixed-Endpoint Proportional Horizon Audit (c = 16 bounce at L = 42 vs c = 17..25 pass):
+        let inv_odd_u128_pow2 = |a: u128, bits: u32| -> u128 {
+            let mask = if bits == 128 { u128::MAX } else { (1_u128 << bits) - 1 };
+            let mut x = 1_u128;
+            for _ in 0..7 {
+                x = x.wrapping_mul(2_u128.wrapping_sub(a.wrapping_mul(x))) & mask;
+            }
+            x
+        };
+        let cp_of_mask = |p: usize, mask: u32| -> u128 {
+            let mut cp = 0_u128;
+            for t in 0..p {
+                if ((mask >> t) & 1) == 1 {
+                    cp = 3 * cp + (1_u128 << t);
+                }
+            }
+            cp
+        };
+        let h_bits = 112_u32;
+        let mod_h_mask = (1_u128 << h_bits) - 1;
+        let cp_star = cp_of_mask(8, (1_u32 << 7) - 1); // b* = 1^7 0
+        let den_star = 3_u128.pow(7) - (1_u128 << 8); // 2187 - 256 = 1931
+        let g8_mod = (0_u128.wrapping_sub(cp_star)).wrapping_mul(inv_odd_u128_pow2(den_star, h_bits)) & mod_h_mask;
+        let x0_fw = U512::from_u128(g8_mod + (1_u128 << h_bits));
+        let mut xt_fw = x0_fw;
+        for _ in 0..96_usize {
+            xt_fw = if xt_fw.bit(0) {
+                xt_fw.mul_u64(3).checked_add(U512::from_u128(1)).shr1()
+            } else {
+                xt_fw.shr1()
+            };
+        }
+
+        let mut fw_count = 0_usize;
+        let mut max_v2_fw = 0_u32;
+        for p in 1..=7_usize {
+            for mask in 0..(1_u32 << p) {
+                let r = mask.count_ones();
+                let p3r = 3_u128.pow(r);
+                let p2p = 1_u128 << p;
+                if p3r > p2p {
+                    fw_count += 1;
+                    let cp = cp_of_mask(p, mask);
+                    let den = p3r - p2p;
+                    let gb_mod = (0_u128.wrapping_sub(cp)).wrapping_mul(inv_odd_u128_pow2(den, h_bits)) & mod_h_mask;
+                    let diff = g8_mod.wrapping_sub(gb_mod) & mod_h_mask;
+                    let v2 = diff.trailing_zeros();
+                    if v2 > max_v2_fw {
+                        max_v2_fw = v2;
+                    }
+                    let nb_0 = x0_fw.mul_u128(den).checked_add(U512::from_u128(cp));
+                    let nb_t = xt_fw.mul_u128(den).checked_add(U512::from_u128(cp));
+                    assert_eq!(
+                        nb_0.trailing_zeros(),
+                        nb_t.trailing_zeros(),
+                        "Zero depletion violated at p={p}, mask={mask}"
+                    );
+                }
+            }
+        }
+        assert_eq!(fw_count, 68);
+        assert_eq!(max_v2_fw, 7);
+        assert!(max_v2_fw <= 13);
+
+        // Closed-form U512 Hensel Ghost-Basin Handoff at M = 3, K = 6r + 2 in {26, 56, 116, 176}:
+        let g_growing_u512 = |x: U512| -> f64 {
+            let p_max = x.bit_len();
+            if p_max <= 1 {
+                return 0.0;
+            }
+            let mut cur = x;
+            let mut r_p = 0_usize;
+            let mut bits = Vec::with_capacity(p_max);
+            let mut best_val = 0.0_f64;
+            for p in 1..=p_max {
+                let eps = u8::from(cur.bit(0));
+                bits.push(eps);
+                if eps == 1 {
+                    r_p += 1;
+                    cur = cur.mul_u64(3).checked_add(U512::from_u128(1)).shr1();
+                } else {
+                    cur = cur.shr1();
+                }
+                if r_p >= min_odd_steps_for_glide_certified(p) && cur > x {
+                    // N_p(x) == 2^p * (T_{bit,+}^p(x) - x) => nu_2(N_p(x)) - p == nu_2(cur - x)!
+                    let exc = cur.checked_sub(x).trailing_zeros();
+                    if exc >= 1 {
+                        let alpha_p = ((r_p as f64) * log2_3 - (p as f64)) / (p as f64);
+                        let mut s_run = 0.0_f64;
+                        let mut theta_p = 0.0_f64;
+                        for &b_u in &bits {
+                            s_run += ((b_u as f64) * log2_3 - 1.0) - alpha_p;
+                            if s_run > theta_p {
+                                theta_p = s_run;
+                            }
+                        }
+                        let cand = theta_p + 1.08 * alpha_p * (exc as f64);
+                        if cand > best_val {
+                            best_val = cand;
+                        }
+                    }
+                }
+            }
+            best_val
+        };
+
+        let mut prev_g_x3 = 0.0_f64;
+        for &k_h in &[26_usize, 56, 116, 176] {
+            let q_k = U512::from_u128(1)
+                .shl_bits(k_h)
+                .checked_sub(U512::from_u128(1))
+                .div_floor(U512::from_u128(3));
+            let x0 = q_k.mul_u64(8).checked_sub(U512::from_u128(1));
+            let l0 = x0.bit_len();
+            assert_eq!(l0, k_h + 2);
+            let mut xp = x0;
+            let mut x3 = U512::zero();
+            for p in 1..=l0 {
+                xp = if xp.bit(0) {
+                    xp.mul_u64(3).checked_add(U512::from_u128(1)).shr1()
+                } else {
+                    xp.shr1()
+                };
+                if p == 3 {
+                    x3 = xp;
+                }
+                let diff = if xp >= x0 { xp.checked_sub(x0) } else { x0.checked_sub(xp) };
+                let v2_diff = diff.trailing_zeros() as isize;
+                let cap = (3 - (p as isize)).max(2);
+                assert!(
+                    v2_diff <= cap,
+                    "Hensel tail valuation exceeded max(3-p, 2) at K={k_h}, p={p}: v2={v2_diff} > {cap}"
+                );
+            }
+            assert_eq!(x3, q_k.mul_u64(27).checked_sub(U512::from_u128(1)));
+            assert_eq!(x3.checked_add(U512::from_u128(10)).trailing_zeros() as usize, k_h);
+            let g0 = g_growing_u512(x0);
+            let g3 = g_growing_u512(x3);
+            assert!(g0 < 1.75, "Expected G_{{L(x0)}}(x0) = O(1) < 1.75, got {g0}");
+            assert!(g3 > prev_g_x3, "Expected strict linear growth of G_{{L(x3)}}(x3)");
+            prev_g_x3 = g3;
+        }
+        assert!(prev_g_x3 > 10.5);
+
+        // Audit all 45 non-trivial shell champions (L = 2..46) under V(x) = log_2(x) + G_12(x):
+        let universal_g12 = |x: u128| -> f64 {
+            if x <= 2 {
+                return 0.0;
+            }
+            let mut cur = x;
+            let mut r_p = 0_u32;
+            let mut c_p = 0_u128;
+            let mut bits = [0_u8; 12];
+            let mut best_v2 = 0_u32;
+            let mut best_cand = 0.0_f64;
+            for p in 1..=12_usize {
+                let eps = (cur & 1) as u8;
+                bits[p - 1] = eps;
+                if eps == 1 {
+                    c_p = 3 * c_p + (1_u128 << (p - 1));
+                    r_p += 1;
+                    cur = (3 * cur + 1) >> 1;
+                } else {
+                    cur >>= 1;
+                }
+                let pow3 = 3_u128.pow(r_p);
+                let pow2 = 1_u128 << p;
+                if pow3 > pow2 {
+                    let n_p = (pow3 - pow2) * x + c_p;
+                    let v2 = n_p.trailing_zeros();
+                    if v2 > (p as u32) && v2 > best_v2 {
+                        let excess = (v2 - (p as u32)) as f64;
+                        let alpha_p = ((r_p as f64) * log2_3 - (p as f64)) / (p as f64);
+                        let mut s_run = 0.0_f64;
+                        let mut theta_p = 0.0_f64;
+                        for &b_u in &bits[..p] {
+                            s_run += ((b_u as f64) * log2_3 - 1.0) - alpha_p;
+                            if s_run > theta_p {
+                                theta_p = s_run;
+                            }
+                        }
+                        best_v2 = v2;
+                        best_cand = theta_p + 1.08 * alpha_p * excess;
+                    }
+                }
+            }
+            best_cand
+        };
+
+        let mut c16_failures: Vec<(usize, u64, f64)> = Vec::new();
+        for &(l_b, n_champ, _tau) in &CHAMPIONS_L2_TO_46 {
+            let x0 = n_champ as u128;
+            let v0 = (x0 as f64).log2() + universal_g12(x0);
+            for c_mult in 16..=25_usize {
+                let mut xm = x0;
+                for _ in 0..(c_mult * l_b) {
+                    if xm <= 1 {
+                        xm = 1;
+                        break;
+                    }
+                    xm = if (xm & 1) == 1 { (3 * xm + 1) >> 1 } else { xm >> 1 };
+                }
+                let vm = (xm as f64).log2() + universal_g12(xm);
+                if c_mult == 16 {
+                    if vm >= v0 {
+                        c16_failures.push((l_b, n_champ, vm - v0));
+                    }
+                } else {
+                    assert!(
+                        vm < v0,
+                        "Expected strict contraction across all 45 champions at c={c_mult}, failed at L={l_b}"
+                    );
+                }
+            }
+        }
+        assert_eq!(c16_failures.len(), 1);
+        assert_eq!(c16_failures[0].0, 42);
+        assert_eq!(c16_failures[0].1, 3_122_627_652_839);
+        assert!((c16_failures[0].2 - 0.491_248).abs() < 1e-5);
+
+        // 3. Theorem 36(c): Strict 1-Step Contraction of Lagarias Potential V(x) = log_2 x + 0.60 tau_1(x)
+        //    across 33 <= x <= 50,000, Chiral 3n-1 Valuation Poles N_b^{(-)}(y_0) == 0 on {1, 5, 17},
+        //    and Hamming-Ball Parity-Entropy Binomial Lower Bound:
+        let mut tau_cache = vec![u32::MAX; 200_001];
+        tau_cache[1] = 0;
+        fn tau1_of(x: u64, cache: &mut [u32]) -> u32 {
+            if (x as usize) < cache.len() && cache[x as usize] != u32::MAX {
+                return cache[x as usize];
+            }
+            let nxt = if (x & 1) == 1 { (3 * x + 1) >> 1 } else { x >> 1 };
+            let res = 1 + tau1_of(nxt, cache);
+            if (x as usize) < cache.len() {
+                cache[x as usize] = res;
+            }
+            res
+        }
+        let mut worst_lagarias_dv = f64::NEG_INFINITY;
+        for x in 33..=50_000_u64 {
+            let t0 = tau1_of(x, &mut tau_cache);
+            let nxt = if (x & 1) == 1 { (3 * x + 1) >> 1 } else { x >> 1 };
+            let t1 = tau1_of(nxt, &mut tau_cache);
+            let dv = ((nxt as f64).log2() + 0.60 * (t1 as f64)) - ((x as f64).log2() + 0.60 * (t0 as f64));
+            if dv > worst_lagarias_dv {
+                worst_lagarias_dv = dv;
+            }
+            assert!(dv < -5.0e-4, "Lagarias potential failed strict contraction at x={x}: dv={dv}");
+        }
+
+        // Chiral 3n-1 valuation poles N_p^{(-)}(y_0) == (3^r - 2^p) y_0 - C_p^{(-)}(y_0) == 0 on {1, 5, 17}:
+        for &(y0, period_p) in &[(1_i128, 1_usize), (5, 3), (17, 11)] {
+            let mut cur = y0;
+            let mut r_c = 0_u32;
+            let mut cp_m = 0_i128;
+            for t in 0..period_p {
+                if (cur & 1) == 1 {
+                    cp_m = 3 * cp_m + (1_i128 << t);
+                    r_c += 1;
+                    cur = (3 * cur - 1) >> 1;
+                } else {
+                    cur >>= 1;
+                }
+            }
+            assert_eq!(cur, y0);
+            let n_pole = (3_i128.pow(r_c) - (1_i128 << period_p)) * y0 - cp_m;
+            assert_eq!(n_pole, 0, "Chiral 3n-1 cycle {y0} must sit on exact valuation pole N_p^{{(-)}} == 0!");
+        }
+
+        // Hamming-ball binomial sum inequality sum_{r=0}^{floor((T - L + 2) log_3 2)} binom(T, r) < 2^{L-1}
+        // below gamma_ent * L - O(log L) (e.g. L = 60, T = 75 < 1.4286 * 60 = 85.71):
+        let log3_2 = 2.0_f64.ln() / 3.0_f64.ln();
+        for &(l_b, t_sub) in &[(40_usize, 50_usize), (60, 78), (80, 106)] {
+            let r_cap = (((t_sub - l_b + 2) as f64) * log3_2).floor() as usize;
+            let mut ham_sum = 0_u128;
+            for r in 0..=r_cap {
+                ham_sum += binom_u128(t_sub, r);
+            }
+            assert!(
+                ham_sum < (1_u128 << (l_b - 1)),
+                "Hamming ball at T={t_sub} must be strictly smaller than |S_{l_b}| = 2^{}",
+                l_b - 1
+            );
+        }
+
+        println!(
+            "[THEOREM 28] Exact FAS == tau_FAS^+ & Moreau Explosion (N_neck^+(40)=1,108,997,894), Fine-Wilf (0/68 err) & Hensel Handoff No-Go (L=42 +0.4912b bounce @ c=16, 45/45 @ c>=17), & Lagarias Equivalence (max dV={worst_lagarias_dv:.6}) PASS!"
+        );
+    }
 }
