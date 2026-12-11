@@ -3,6 +3,8 @@ name = "collatz-horizon-verifier"
 version = "0.9.0"
 edition = "2021"
 authors = ["Justin T. Hill <justin@epagoge.io>"]
+license = "Apache-2.0"
+repository = "https://github.com/EPAGOGE/collatz-horizon-lab"
 description = "Zero-unsafe (#![forbid(unsafe_code)]) formal verification suite for Carry-Horizons, Zero-Sum Shtuka Gauges, and Bond-Dimension-S MPS Reductions of the Collatz Problem (16/16 suites across 2^44 = 17.59 trillion integers)"
 
 [dependencies]

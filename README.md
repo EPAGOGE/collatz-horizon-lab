@@ -67,4 +67,8 @@ All standalone Python experiment drivers (`run_collatz_horizon_lab.py`, `exp4_*.
 
 ---
 
-© 2026 Justin T. Hill · EPAGOGE Research. All rights reserved.
+## License
+
+Copyright © 2026 **Justin T. Hill · EPAGOGE Research**.
+- **Software, Zero-`unsafe` Rust Verifier & Audit Scripts (`rust-verifier/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
+- **Monograph v9, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).

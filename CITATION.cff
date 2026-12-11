@@ -9,6 +9,7 @@ authors:
     affiliation: "EPAGOGE Research"
     email: "justin@epagoge.io"
 repository-code: "https://github.com/EPAGOGE/collatz-horizon-lab"
+license: "Apache-2.0 AND CC-BY-4.0"
 keywords:
   - Collatz problem
   - 2-adic dynamical systems
