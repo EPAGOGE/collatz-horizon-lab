@@ -7338,4 +7338,300 @@ mod tests {
             "[THEOREM 29] Empty-Sky vs Infinite-Ceiling Walsh Split ({walsh_checks} grids), L<=3 vs L>=4 Exact Rational Carry-LP Phase Transition, & 4-Axiom LSB Pair Solver (L=3..24, max saved={max_saved_steps} steps, 100% ballot==glide) PASS!"
         );
     }
+
+    #[test]
+    fn theorem30_euler_drain_trees_pinball_poincare_and_subfull_trunk_merges() {
+        use std::collections::{HashMap, HashSet};
+
+        // 1. Theorem 38(a): Euler 2^{L-2} Even-Drain Forest Law vs. 3n-1 Topological Whirlpool Defects (L = 2..=14):
+        let audit_euler_drain_forest = |l_u: u32, plus: bool| -> (usize, usize, isize) {
+            let lo = 1_u64 << (l_u - 1);
+            let hi = 1_u64 << l_u;
+            let expected_drains = (1_usize << (l_u - 2)) as isize;
+
+            let mut id_of: HashMap<u64, usize> = HashMap::new();
+            let mut edges: Vec<(usize, usize)> = Vec::new();
+            let mut drain_exits = 0_usize;
+            let mut whirlpool_cycles = 0_usize;
+
+            let get_id = |v: u64, map: &mut HashMap<u64, usize>| -> usize {
+                let nxt_id = map.len();
+                *map.entry(v).or_insert(nxt_id)
+            };
+
+            let mut settled: HashSet<u64> = HashSet::new();
+            for x0 in lo..hi {
+                let mut cur = x0;
+                let mut path_set: HashSet<u64> = HashSet::new();
+                while cur >= lo {
+                    let uid = get_id(cur, &mut id_of);
+                    if settled.contains(&cur) {
+                        break;
+                    }
+                    if !path_set.insert(cur) {
+                        whirlpool_cycles += 1;
+                        for &pv in &path_set {
+                            settled.insert(pv);
+                        }
+                        break;
+                    }
+                    let nxt = if (cur & 1) == 0 {
+                        cur >> 1
+                    } else if plus {
+                        (3 * cur + 1) >> 1
+                    } else {
+                        (3 * cur - 1) >> 1
+                    };
+                    if nxt < lo {
+                        // Unique Exit Drain-Door Lemma: for L>=2 (3n+1) or L>=3 (3n-1), cur MUST be an even drain in D_L!
+                        if plus || l_u >= 3 {
+                            assert_eq!(cur & 1, 0, "Non-even exit below floor detected at L={l_u}, cur={cur}");
+                            assert!((lo..hi).contains(&cur), "Exit skipped Camp L from above ceiling at L={l_u}, cur={cur}");
+                        }
+                        drain_exits += 1;
+                        for &pv in &path_set {
+                            settled.insert(pv);
+                        }
+                        break;
+                    }
+                    let vid = get_id(nxt, &mut id_of);
+                    edges.push((uid, vid));
+                    if settled.contains(&nxt) {
+                        for &pv in &path_set {
+                            settled.insert(pv);
+                        }
+                        break;
+                    }
+                    cur = nxt;
+                }
+            }
+            if plus || l_u >= 3 {
+                assert_eq!(drain_exits as isize, expected_drains);
+            }
+
+            let n_nodes = id_of.len();
+            let mut parent: Vec<usize> = (0..n_nodes).collect();
+            fn find_root(p: &mut [usize], mut a: usize) -> usize {
+                while p[a] != a {
+                    p[a] = p[p[a]];
+                    a = p[a];
+                }
+                a
+            }
+            let mut comps = n_nodes;
+            for (u, v) in edges {
+                let ru = find_root(&mut parent, u);
+                let rv = find_root(&mut parent, v);
+                if ru != rv {
+                    parent[ru] = rv;
+                    comps -= 1;
+                }
+            }
+            (comps, whirlpool_cycles, (comps as isize) - expected_drains)
+        };
+
+        for l_u in 2..=14_u32 {
+            let (comps_p, whirl_p, def_p) = audit_euler_drain_forest(l_u, true);
+            assert_eq!(whirl_p, 0, "3n+1 whirlpool detected at L={l_u}");
+            assert_eq!(def_p, 0, "3n+1 Euler defect nonzero at L={l_u}");
+            assert_eq!(comps_p, 1_usize << (l_u - 2));
+
+            if l_u >= 3 {
+                let (_comps_m, whirl_m, def_m) = audit_euler_drain_forest(l_u, false);
+                let expected_def_m = if l_u == 3 || l_u == 5 { 1_isize } else { 0_isize };
+                assert_eq!(def_m, expected_def_m, "3n-1 whirlpool defect mismatch at L={l_u}");
+                assert_eq!(whirl_m as isize, expected_def_m);
+            }
+        }
+
+        // 2. Theorem 38(b): First-Return Ceiling Poincare Pinball Map P_L, Zero Camp-Skipping,
+        //    Exact floor(2^{L-1}/3) Two-Step Return Law, Top-Sixth Escape Window, & Sky-Leaf Coalescence:
+        for l_u in 3..=18_u32 {
+            let lo = 1_u64 << (l_u - 1);
+            let hi = 1_u64 << l_u;
+            let n_odd_quarter = 1_usize << (l_u - 2);
+            let mut cnt_t1 = 0_usize;
+            let mut cnt_t2 = 0_usize;
+            let mut cnt_ge3 = 0_usize;
+
+            for x0 in (lo + 1..hi).step_by(2) {
+                let mut cur = (3 * (x0 as u128) + 1) >> 1;
+                let mut t_hop = 1_usize;
+                while cur >= (hi as u128) {
+                    cur = if (cur & 1) == 0 { cur >> 1 } else { (3 * cur + 1) >> 1 };
+                    t_hop += 1;
+                }
+                // Zero Camp-Skipping Law: P_L(x0) MUST land inside S_L = [2^{L-1}, 2^L)!
+                assert!((lo as u128) <= cur && cur < (hi as u128), "Poincare return skipped Camp L={l_u} from x0={x0}");
+                let in_top_sixth = (3 * x0 + 1 >= (hi << 1)) && ((x0 & 3) == 3);
+                if t_hop == 1 {
+                    cnt_t1 += 1;
+                    assert!(!in_top_sixth);
+                } else if t_hop == 2 {
+                    cnt_t2 += 1;
+                    assert!(!in_top_sixth);
+                } else {
+                    cnt_ge3 += 1;
+                    assert!(in_top_sixth, "Excursion tau_ceil >= 3 must originate strictly inside Top-Sixth Escape Window!");
+                }
+            }
+            assert_eq!(cnt_t1, n_odd_quarter / 3);
+            assert_eq!(cnt_t2, (n_odd_quarter + 1) / 3);
+            assert_eq!(cnt_t1 + cnt_t2, (1_usize << (l_u - 1)) / 3);
+            assert_eq!(cnt_ge3, n_odd_quarter.div_ceil(3));
+        }
+
+        // Verify L = 20 O(1) average 1-hop work (< 3.80 steps), 2.27x Ceiling-Escape Sky-Leaf compression (6,609),
+        // and 4.21x Headwater-Pruned Escape-Leaf compression (3,562 vs. 14,990 Terras leaves):
+        {
+            let l_u = 20_usize;
+            let lo = 1_u64 << (l_u - 1);
+            let hi = 1_u64 << l_u;
+            let n_odd = 1_usize << (l_u - 2);
+            let mut total_hop_steps = 0_usize;
+            let mut ceiling_escape_leaves = 0_usize;
+            let mut hit_by_fast_return = vec![false; 1_usize << (l_u - 1)];
+            for x0 in (lo + 1..hi).step_by(2) {
+                let mut cur = (3 * (x0 as u128) + 1) >> 1;
+                let mut t_hop = 1_usize;
+                while cur >= (hi as u128) {
+                    cur = if (cur & 1) == 0 { cur >> 1 } else { (3 * cur + 1) >> 1 };
+                    t_hop += 1;
+                }
+                total_hop_steps += t_hop;
+                if t_hop >= l_u {
+                    ceiling_escape_leaves += 1;
+                } else {
+                    let dst = cur as u64;
+                    if (dst & 1) == 1 {
+                        hit_by_fast_return[(dst - lo) as usize] = true;
+                    }
+                }
+            }
+            let avg_1hop = (total_hop_steps as f64) / (n_odd as f64);
+            assert!(avg_1hop > 3.65 && avg_1hop < 3.80, "Unexpected L=20 avg 1-hop steps: {avg_1hop}");
+
+            let mut terras_sky_leaves = 0_usize;
+            let mut headwater_escape_leaves = 0_usize;
+            for x0 in (lo + 1..hi).step_by(2) {
+                let mut cur = x0 as u128;
+                let mut r = 0_usize;
+                let mut in_ballot = true;
+                let mut stayed_above_ceil = true;
+                for t in 1..=(l_u - 1) {
+                    let eps = (cur & 1) as usize;
+                    r += eps;
+                    cur = if eps == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                    if cur < (hi as u128) {
+                        stayed_above_ceil = false;
+                    }
+                    if r < min_odd_steps_for_glide(t) {
+                        in_ballot = false;
+                        break;
+                    }
+                }
+                if in_ballot {
+                    terras_sky_leaves += 1;
+                    if stayed_above_ceil && !hit_by_fast_return[(x0 - lo) as usize] {
+                        headwater_escape_leaves += 1;
+                    }
+                }
+            }
+            assert_eq!(terras_sky_leaves, 14_990);
+            assert_eq!(ceiling_escape_leaves, 6_609);
+            assert_eq!(headwater_escape_leaves, 3_562);
+            assert!(terras_sky_leaves * 10 > ceiling_escape_leaves * 22);
+            assert!(terras_sky_leaves * 10 > headwater_escape_leaves * 42);
+        }
+
+        // 3. Theorem 38(c): Mixed-Radix Algebraic River-Merge Criterion & Strictly Sub-Full Odd-Trunk Exponent:
+        let advance_steps = |mut x: u128, steps: usize| -> (u32, u128) {
+            let mut r = 0_u32;
+            for _ in 0..steps {
+                if (x & 1) == 1 {
+                    r += 1;
+                    x = (3 * x + 1) >> 1;
+                } else {
+                    x >>= 1;
+                }
+            }
+            (r, x)
+        };
+
+        for u in 0..=500_u128 {
+            let (r22, y22) = advance_steps(32 * u + 22, 5);
+            let (r23, y23) = advance_steps(32 * u + 23, 5);
+            assert_eq!(r22, 3);
+            assert_eq!(r23, 3);
+            assert_eq!(y22, 27 * u + 20);
+            assert_eq!(y23, 27 * u + 20);
+
+            let (r49, y49) = advance_steps(256 * u + 49, 8);
+            let (r51, y51) = advance_steps(256 * u + 51, 8);
+            assert_eq!((r49, y49), (4, 81 * u + 17));
+            assert_eq!((r51, y51), (4, 81 * u + 17));
+
+            // Split-and-reconverge ballot diamond: 2^{16} u + 30_367 (16 steps) === 2^{18} u + 121_471 (18 steps)
+            let (_, yd16) = advance_steps((u << 16) + 30_367, 16);
+            let (_, yd18) = advance_steps((u << 18) + 121_471, 18);
+            let expected_diamond = 531_441 * u + 246_260;
+            assert_eq!(yd16, expected_diamond);
+            assert_eq!(yd18, expected_diamond);
+        }
+
+        let mut u_odd_16 = 0_usize;
+        for d in 1..=16_usize {
+            let n_odd = 1_usize << (d - 1);
+            let mut trunks: Vec<(u32, u128)> = Vec::with_capacity(n_odd);
+            for k in 0..n_odd {
+                let b = ((2 * k + 1) as u128) & ((1_u128 << d) - 1);
+                trunks.push(advance_steps(b, d));
+            }
+            trunks.sort_unstable();
+            trunks.dedup();
+            let u_cnt = trunks.len();
+
+            // Compute exact mixed-radix pigeonhole box cap sum_{r=1}^d min(C(d-1, r-1), 3^r):
+            let mut box_cap = 0_u128;
+            let mut binom = 1_u128;
+            for r in 1..=d {
+                let pow3 = 3_u128.pow(r as u32);
+                box_cap += binom.min(pow3);
+                if r < d {
+                    binom = (binom * ((d - r) as u128)) / (r as u128);
+                }
+            }
+            assert!((u_cnt as u128) <= box_cap, "Mixed-radix box cap violated at d={d}");
+            if d <= 6 {
+                assert_eq!(u_cnt, n_odd);
+            } else {
+                assert!(u_cnt < n_odd, "Strict equal-depth odd-trunk coalescence must hold for all d >= 7");
+            }
+            if d == 7 {
+                assert_eq!(u_cnt, 63);
+            } else if d == 8 {
+                assert_eq!(u_cnt, 121);
+            } else if d == 16 {
+                assert_eq!(u_cnt, 19_269);
+                assert_eq!(box_cap, 26_096);
+                u_odd_16 = u_cnt;
+            }
+        }
+
+        // Verify exact entropy-box exponent root p* in (0.609089, 0.609090) and gamma_box < 0.9654 < 1, with p* < log_3(2):
+        let log2_3 = 3.0_f64.log2();
+        let h2_minus_p_log2_3 = |p: f64| -> f64 {
+            let h2 = -p * p.log2() - (1.0 - p) * (1.0 - p).log2();
+            h2 - p * log2_3
+        };
+        assert!(h2_minus_p_log2_3(0.609_089) > 0.0 && h2_minus_p_log2_3(0.609_090) < 0.0);
+        let p_star = 0.609_089_767_924_f64;
+        let gamma_box = -p_star * p_star.log2() - (1.0 - p_star) * (1.0 - p_star).log2();
+        assert!((gamma_box - 0.965_384_441_7).abs() < 1e-8);
+        assert!(p_star < 1.0 / log2_3);
+
+        println!(
+            "[THEOREM 30] Euler 2^(L-2) Drain Forest (L=2..14, 0 defects vs 3n-1 whirlpools @ L=3,5), Pinball Poincare Return Law (L=3..20, 2.27x leaf cut), & Sub-Full Odd-Trunk Merges (U_odd(16)={u_odd_16}/32768, gamma_box={gamma_box:.6} < 1) PASS!"
+        );
+    }
 }

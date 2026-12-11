@@ -1,17 +1,19 @@
 # `collatz-horizon-lab` — Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem
 
 **Author:** Justin T. Hill · **EPAGOGE Research** (`justin@epagoge.io`)  
-**Release:** Monograph v14 (`v14.0.0`, December 2026) · **37 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`28/28` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
+**Release:** Monograph v15 (`v15.0.0`, December 2026) · **38 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`29/29` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
 
 ---
 
 ## Papers Built in This Repository
 
-- **[72-Page Research Monograph (v14) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
-  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Thirty-Seven Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Distinct-Pair Endgame Equivalence, $\mathrm{SL}_2(\mathbb{Z})$ $51$-Circuit Exclusion, and Empty-Sky $4$-Axiom Solver Phase Boundaries ($L \ge 47$).*
+- **[76-Page Research Monograph (v15) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
+  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Thirty-Eight Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Distinct-Pair Endgame Equivalence, $\mathrm{SL}_2(\mathbb{Z})$ $51$-Circuit Exclusion, and Pinball River-Trunk Coalescence ($L \ge 47$).*
 - **[4-Page Companion Technical Note — PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
   *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
-- **[37-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+- **[38-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+
+![Stage 29: Euler 2^{L-2} Drain Forests, First-Return Pinball Poincare Map & Sub-Full Algebraic River-Trunk Coalescence](figures/Collatz_Stage29_River_Trunk_Coalescence_and_Pinball_Poincare.png)
 
 ![Stage 28: Empty-Sky Walsh Subcube Duality, L=3/L=4 Carry-LP Phase Transition & 4-Axiom Pair Solver](figures/Collatz_Stage28_4Axiom_EmptySky_Walsh_LP_and_PairSolver.png)
 
@@ -25,7 +27,7 @@
 
 ---
 
-## Key Machine-Verified Results (Monograph v13)
+## Key Machine-Verified Results (Monograph v15)
 
 Every theorem is proved algebraically, audited against the **Three-System Adversarial Litmus Test** ($3n+1$ vs. $3n-1$ vs. $5n+1$), and machine-verified inside a zero-dependency `#![forbid(unsafe_code)]` Rust crate ([`rust-verifier/`](rust-verifier/)) paired with 85-to-130 digit arbitrary-precision Python audits:
 
@@ -55,6 +57,9 @@ Every theorem is proved algebraically, audited against the **Three-System Advers
    - **Feedback-Arc-Set / Moreau-Necklace Explosion, Fine–Wilf & Hensel Ghost No-Go, & Lagarias Equivalence (Theorem 36):** Establishes $s_{\min}(G) \equiv \tau_{\mathrm{FAS}}^+(G)$ with $100\%$ disjoint Moreau necklaces $N_{\mathrm{neck}}^+(k) = \Theta(k^{-3/2} 2^{0.9499555 k})$ ($1.11\times 10^9$ at $k = 40$), closes the unbounded linear-log ghost-potential loophole at fixed $M$ via Fine–Wilf periodicity isolation and closed-form Hensel Ghost-Basin Handoff ($\sup \Delta_M V = +\infty$ even on $\mathcal{G}_{L(x)}$; $c \ge 17$ contracts strictly on $45/45$ champions after $L = 42$'s $+0.4912$-bit bounce at $c = 16$), and proves exact equivalence of constant-$M$ linear-log contraction to Lagarias's $\tau_1(x) = O(\log_2 x)$ (`theorem28`), backed by $>108.15\text{M}$ above-$2^{46}$ falsification probes up to $512$ bits (`0` counterexamples; new $L = 47$ record $n^* = 70{,}665{,}924{,}117{,}439$, $\tau_{\mathrm{glide}} = 722 < 25L$).
 9. **Empty-Sky vs. Infinite-Ceiling Walsh Subcube Duality, $L \le 3$ / $L \ge 4$ Carry-LP Phase Transition, & $4$-Axiom LSB Pair Solver (Theorem 37):**
    - **Empty-Sky Walsh Parity Split & $4$-Axiom Solver Phase Boundary (Theorem 37):** Proves $100\%$ backpack Walsh annihilation and exact parity split $N_L^{(+)}(W) = \mathcal{W}_L^{\mathrm{even}}(W) + \mathcal{W}_L^{\mathrm{odd}}(W)$ (Empty Sky $b_{\ge L} = 0$) vs. $\tilde{N}_L^{(-)}(W) = \mathcal{W}_L^{\mathrm{even}}(W) - \mathcal{W}_L^{\mathrm{odd}}(W)$ (two's-complement Infinite Ceiling $b_{\ge L} = 1$ pinning $\{1, 5, 17\}$), proves zero-branch continuous Carry-LP refutation for $L \in \{2, 3\}$ vs. exact closed-form $K = 1$ $\frac{2}{3}$-invariant McCormick fractional carry leakage ($r_S = \frac{2S+2}{3}$) for all $L \ge 4$, and exposes the zero-`unsafe` LSB carry-wave pair-extinction solver `verify_camp_4axiom_pair_solver` certifying $S_{2,\mathrm{bal}}^*(L) = S_{2,\mathrm{glide}}^*(L) \le S_{1,\mathrm{bal}}^*(L) = S_{1,\mathrm{glide}}^*(L) < 25 L$ (`2.08x` horizon cut at $L = 10$, `theorem29`).
+10. **Euler $2^{L-2}$ Even-Drain River Forests, First-Return Ceiling Poincaré Pinball Map, & Sub-Full Mixed-Radix Algebraic River-Trunk Coalescence (Theorem 38):**
+    - **Euler Drain Partition & Whirlpool-Defect Equivalence:** Proves that the $2^{L-2}$ even integers $\mathcal{D}_L = \{2^{L-1}, 2^{L-1}+2, \dots, 2^L-2\}$ are the *unique* exit doors of $[2^{L-1}, \infty)$, so every integer in Camp $L$ drains below $2^{L-1}$ iff $\mathcal{V}_L^{(+)}$ has finite components and zero Euler Whirlpool Defect $\Delta_{\mathrm{Euler}}^{(+)}(L) \coloneqq \#\mathrm{Components}(\mathcal{V}_L^{(+)}) - 2^{L-2} = 0$ (unconditionally proved across $2 \le L \le 46$, whereas $3n-1$ exhibits topological whirlpool defects $\Delta_{\mathrm{Euler}}^{(-)}(3) = +1$ and $\Delta_{\mathrm{Euler}}^{(-)}(5) = +1$).
+    - **First-Return Pinball Poincaré Map & Sub-Full Odd-Trunk Exponent ($\gamma_{\mathrm{box}} = 0.965384 < 1$):** Proves zero camp-skipping ($\mathcal{P}_L(x) \in \mathcal{S}_L$), exact $\lfloor 2^{L-1}/3\rfloor$ ($\frac{2}{3}$ of $\mathcal{S}_{L,\mathrm{odd}}$) two-step ceiling returns, the **Top-Sixth Escape Window** $\mathcal{W}_L^{\mathrm{esc}} = \{x \in \mathcal{S}_L : 3x+1 \ge 2^{L+1},\; x \equiv 3 \pmod 4\}$ ($|\mathcal{W}_L^{\mathrm{esc}}| = \lceil 2^{L-2}/3\rceil$) through which every divergent trajectory must exit, $2.27\times$ ($4.21\times$ headwater-pruned) Empty-Sky leaf compression at $L = 20$ with $O(1)$ average excursion work ($\approx 3.73$ steps), and strictly sub-full odd-progression trunk growth $\mathcal{U}_{\mathrm{odd}}(d) \le \sum_{r=1}^d \min(\binom{d-1}{r-1}, 3^r) = O(d^{1/2} 2^{\gamma_{\mathrm{box}} d})$ ($\gamma_{\mathrm{box}} = 0.96538444\dots < 1$, forcing $1 - O(d^{1/2} 2^{-0.0346 d}) \to 100\%$ of odd classes $\bmod\, 2^d$ to coalesce while isolating the supercritical Terras ridge $r/d \ge \log_3 2 > p^* = 0.60909$, `theorem30`).
 
 ![Stage 23: Exponential-Horizon High-Valuation Shell Annihilation & Double-Exponential Collapse](figures/Collatz_Stage23_17Trillion_and_Exponential_Horizon_Annihilation.png)
 
@@ -74,11 +79,11 @@ make paper
 Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf`.
 
 ### 2. Run the `#![forbid(unsafe_code)]` Rust Formal Verifier
-- **Fast Algebraic, Drift-Tube, Chiral-Mirror, Shtuka–Riesz, $3$-Adic Automaton, Distinct-Pair, $\mathrm{SL}_2(\mathbb{Z})$ & $4$-Axiom Pair-Solver Suites (<1s, 26 suites):**
+- **Fast Algebraic, Drift-Tube, Chiral-Mirror, Shtuka–Riesz, $3$-Adic Automaton, Distinct-Pair, $\mathrm{SL}_2(\mathbb{Z})$, $4$-Axiom Pair-Solver & Pinball River-Coalescence Suites (<1s, 27 suites):**
   ```bash
   make verify-fast
   ```
-- **Full `28/28` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
+- **Full `29/29` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
   ```bash
   make verify-full
   ```
@@ -93,4 +98,4 @@ Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `
 
 Copyright © 2026 **Justin T. Hill · EPAGOGE Research**.
 - **Software, Zero-`unsafe` Rust Verifier & Audit Scripts (`rust-verifier/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
-- **Monograph v13, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
+- **Monograph v15, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
