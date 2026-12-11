@@ -1,11 +1,11 @@
 [package]
 name = "collatz-horizon-verifier"
-version = "0.16.0"
+version = "0.17.0"
 edition = "2021"
 authors = ["Justin T. Hill <justin@epagoge.io>"]
 license = "Apache-2.0"
 repository = "https://github.com/EPAGOGE/collatz-horizon-lab"
-description = "Zero-unsafe (#![forbid(unsafe_code)]) formal verification suite for Carry-Horizons, Zero-Sum Shtuka Gauges, Multi-Step Cross-Radix Riesz Telescoping, 3-Adic Survivor Automatons, Distinct-Pair Chiral Interferometry, SL_2(Z) 51-Circuit Exclusion, Empty-Sky 4-Axiom Pair Solvers, Pinball Poincare River-Trunk Coalescence, Intrinsic Binary-Fuel Epoch Renormalization & Radix-Gate Transversality, and Bond-Dimension-S MPS Reductions of the Collatz Problem (30/30 suites across 2^46 = 70.37 trillion integers)"
+description = "Zero-unsafe (#![forbid(unsafe_code)]) formal verification suite for Carry-Horizons, Zero-Sum Shtuka Gauges, Multi-Step Cross-Radix Riesz Telescoping, 3-Adic Survivor Automatons, Distinct-Pair Chiral Interferometry, SL_2(Z) 51-Circuit Exclusion, Empty-Sky 4-Axiom Pair Solvers, Pinball Poincare River-Trunk Coalescence, Intrinsic Binary-Fuel Epoch Renormalization, Sparse-Survivor Coercive Monotonicity & Entropy-KL Resonance, and Bond-Dimension-S MPS Reductions of the Collatz Problem (31/31 suites across 2^46 = 70.37 trillion integers)"
 
 [dependencies]
 

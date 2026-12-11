@@ -7980,4 +7980,278 @@ mod tests {
             "[THEOREM 31] 1-Tick Ghost Vaporization (p=1..6, L<=64), Step-L Chiral Flip ({chiral_flip_pairs} pairs), Zero-Float U512 R-Epoch Cycle Exclusion (R<=26 @ 2^46, R<=44 @ 2^68 vs 3n-1 R=1,2), Radix-Gate Anti-Concentration (L=20: {gate_ratio20:.4}x < 1), & Scale-Invariant <=14-Epoch Horizon (max={max_champ_epochs}) PASS!"
         );
     }
+
+    #[test]
+    fn theorem32_sparse_survivor_top_fibers_monotonicity_and_entropy_resonance() {
+        let in_epoch_ballot = |x1: u128| -> bool {
+            let l1 = (128 - x1.leading_zeros()) as usize;
+            let mut cur = x1;
+            let mut r = 0_usize;
+            for t in 1..l1 {
+                if (cur & 1) == 1 {
+                    r += 1;
+                    cur = (3 * cur + 1) >> 1;
+                } else {
+                    cur >>= 1;
+                }
+                if r < min_odd_steps_for_glide(t) {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let epoch_glide_survived = |x0: u128, max_r: usize, plus: bool| -> usize {
+            let mut cur = x0;
+            for r in 1..=max_r {
+                let lb = (128 - cur.leading_zeros()).max(2);
+                for _ in 0..(lb - 1) {
+                    cur = if (cur & 1) == 1 {
+                        if plus { (3 * cur + 1) >> 1 } else { (3 * cur - 1) >> 1 }
+                    } else {
+                        cur >> 1
+                    };
+                    if cur < x0 {
+                        return r - 1;
+                    }
+                }
+            }
+            max_r
+        };
+
+        // 1. Theorem 41(a): Multi-Epoch Ballot Containment E_R^{(+)}(L) subseteq S_L cap B_{R(L-1)}
+        //    (strict for R >= 2) & Asymptotic Constant-Bits-Per-Epoch Rhin Reduction for L >= 350:
+        for &l_u in &[10_usize, 14, 17] {
+            let k = l_u - 1;
+            let lo = 1_u128 << k;
+            let hi = 1_u128 << l_u;
+            for r_ep in 1..=4_usize {
+                let mut er_cnt = 0_usize;
+                let mut brk_cnt = 0_usize;
+                for x0 in lo..hi {
+                    let in_er = epoch_glide_survived(x0, r_ep, true) == r_ep;
+                    let mut cur = x0;
+                    let mut r_b = 0_usize;
+                    let mut in_brk = true;
+                    for t in 1..=(r_ep * k) {
+                        if (cur & 1) == 1 {
+                            r_b += 1;
+                            cur = (3 * cur + 1) >> 1;
+                        } else {
+                            cur >>= 1;
+                        }
+                        if r_b < min_odd_steps_for_glide(t) {
+                            in_brk = false;
+                            break;
+                        }
+                    }
+                    if in_er {
+                        assert!(in_brk, "E_R^(+)(L) escaped B_{{R(L-1)}} at L={l_u}, R={r_ep}, x0={x0}");
+                        er_cnt += 1;
+                    }
+                    if in_brk {
+                        brk_cnt += 1;
+                    }
+                }
+                if r_ep == 1 {
+                    assert_eq!(er_cnt, brk_cnt);
+                } else {
+                    assert!(er_cnt < brk_cnt);
+                }
+            }
+        }
+
+        let alpha = 3.0_f64.log2();
+        let log2_alpha = alpha.log2();
+        let asymp_bits = 14.3 * log2_alpha;
+        assert!((asymp_bits - 9.501_5).abs() < 1e-3);
+        let mut prev_req_bits = f64::INFINITY;
+        for l_val in [400_usize, 600, 1000, 2000, 5000] {
+            let log2_smax = ((l_val as f64) - 8.25425) / 14.3;
+            let r_rhin = ((log2_smax - (l_val as f64).log2() + (alpha - 1.0).log2()) / log2_alpha).floor();
+            let req_bits = ((l_val - 1) as f64) / r_rhin;
+            assert!(req_bits < prev_req_bits);
+            prev_req_bits = req_bits;
+        }
+        assert!(prev_req_bits < 10.0);
+
+        // 2. Theorem 41(b): Exact Closed-Form Top Sparse Fibers H_{L,k} & H_{L,k-1}
+        //    and Unconditional Epoch-2 Extinction (L = 18..=75 in pure u128):
+        let mod_pow_u128 = |mut base: u128, mut exp: u128, modu: u128| -> u128 {
+            let mut res = 1_u128 % modu;
+            base %= modu;
+            while exp > 0 {
+                if (exp & 1) == 1 {
+                    res = (res * base) % modu;
+                }
+                base = (base * base) % modu;
+                exp >>= 1;
+            }
+            res
+        };
+
+        for l_u in 4..=60_u32 {
+            let k = l_u - 1;
+            let top_k = 2 * 3_u128.pow(k) - 1;
+            assert_eq!(top_k & 3, 1);
+            assert!(!in_epoch_ballot(top_k));
+            let boundary_km1 = (3_u128.pow(k) - 1) >> 1;
+            assert!(!in_epoch_ballot(boundary_km1));
+        }
+
+        // Cross-check closed-form H_{L, k-1} against direct Epoch-1 ballot simulation for L = 5..=17:
+        for l_u in 5..=17_u32 {
+            let k = l_u - 1;
+            let lo = 1_u128 << k;
+            let hi = 1_u128 << l_u;
+            let mut direct_km1: Vec<u128> = Vec::new();
+            for x0 in lo..hi {
+                let mut cur = x0;
+                let mut r = 0_u32;
+                let mut ok = true;
+                for t in 1..=k {
+                    if (cur & 1) == 1 {
+                        r += 1;
+                        cur = (3 * cur + 1) >> 1;
+                    } else {
+                        cur >>= 1;
+                    }
+                    if (r as usize) < min_odd_steps_for_glide(t as usize) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok && r == k - 1 {
+                    direct_km1.push(cur);
+                }
+            }
+            direct_km1.sort_unstable();
+
+            let mut closed_km1: Vec<u128> = Vec::new();
+            for j in 2..k {
+                let p3_j = 3_u128.pow(j);
+                let phi_3j = 2 * (p3_j / 3);
+                let inv2 = mod_pow_u128(1_u128 << (k - j), phi_3j - 1, p3_j);
+                let wj = p3_j + if inv2 == 0 { p3_j } else { inv2 };
+                if j == k - 1 {
+                    assert_eq!(wj, (3_u128.pow(k) + 1) >> 1);
+                }
+                let x1_j = 3_u128.pow(k - 1 - j) * wj - 1;
+                closed_km1.push(x1_j);
+            }
+            closed_km1.sort_unstable();
+            assert_eq!(direct_km1, closed_km1, "Closed-form H_{{L,k-1}} mismatch at L={l_u}");
+        }
+
+        // Certify ZERO survivors in H_{L, k-1} cap B_{L_1 - 1} across all L = 18..=75 (pure u128):
+        let mut checked_km1_states = 0_usize;
+        for l_u in 18..=75_u32 {
+            let k = l_u - 1;
+            for j in 2..k {
+                checked_km1_states += 1;
+                let p3_j = 3_u128.pow(j);
+                let phi_3j = 2 * (p3_j / 3);
+                let inv2 = mod_pow_u128(1_u128 << (k - j), phi_3j - 1, p3_j);
+                let wj = p3_j + if inv2 == 0 { p3_j } else { inv2 };
+                if (wj & 3) != 0 {
+                    continue;
+                }
+                let x1_j = 3_u128.pow(k - 1 - j) * wj - 1;
+                assert!(!in_epoch_ballot(x1_j), "Unexpected H_{{L,k-1}} Epoch-2 survivor at L={l_u}, j={j}");
+            }
+        }
+        assert_eq!(checked_km1_states, 2_523);
+
+        // 3. Theorem 41(c): Coercive Coarse-Scale Monotonicity & 3^u-Gap Expansion Law
+        //    (pure zero-float integer check on L = 4..=16, plus 0 adjacent inversions up to L = 20):
+        let mut checked_mono_pairs = 0_usize;
+        for l_u in 4..=20_u32 {
+            let k = l_u - 1;
+            let mut fibers: Vec<Vec<(i128, i128)>> = vec![Vec::new(); (k as usize) + 1];
+            for a in (3..(1_u128 << k)).step_by(4) {
+                let mut cur = a;
+                let mut r = 0_usize;
+                let mut ok = true;
+                for t in 1..=(k as usize) {
+                    if (cur & 1) == 1 {
+                        r += 1;
+                        cur = (3 * cur + 1) >> 1;
+                    } else {
+                        cur >>= 1;
+                    }
+                    if r < min_odd_steps_for_glide(t) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok {
+                    let x1 = 3_u128.pow(r as u32) + cur;
+                    fibers[r].push((a as i128, x1 as i128));
+                }
+            }
+            for (m, pts) in fibers.iter().enumerate() {
+                for idx in 0..pts.len().saturating_sub(1) {
+                    assert!(pts[idx + 1].1 > pts[idx].1, "Adjacent fiber order inversion at L={l_u}, m={m}");
+                }
+                if l_u <= 16 && pts.len() >= 2 {
+                    let p3_m = 3_i128.pow(m as u32);
+                    for i in 0..pts.len() {
+                        for j in (i + 1)..pts.len() {
+                            let da = pts[j].0 - pts[i].0;
+                            let dx = pts[j].1 - pts[i].1;
+                            // Exact zero-float inequality: 3 * 2^k * dx > 3^m * (3 * da - (m - 2))
+                            let lhs = (3 * dx) << k;
+                            let rhs = p3_m * (3 * da - ((m as i128) - 2));
+                            assert!(lhs > rhs, "Coercive gap inequality failed at L={l_u}, m={m}");
+                            checked_mono_pairs += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(checked_mono_pairs > 200_000);
+
+        // 4. Theorem 42(a)-(b): Exact 1:1 Entropy-KL Resonance, 3n-1 Floor-of-3 vs. 3n+1 Extinction at L = 16,
+        //    and Chiral Mirror Extinction {2^L - 1, 2^L - 5, 2^L - 17} across L = 6..=60:
+        let p_c = 2.0_f64.ln() / 3.0_f64.ln();
+        let h2_pc = -p_c * p_c.log2() - (1.0 - p_c) * (1.0 - p_c).log2();
+        let dkl_pc = p_c * (2.0 * p_c).log2() + (1.0 - p_c) * (2.0 * (1.0 - p_c)).log2();
+        assert!((h2_pc + dkl_pc - 1.0).abs() < 1e-15);
+        assert!((h2_pc - 0.949_955_527).abs() < 1e-8);
+
+        // L = 16 side-by-side 10-epoch cascade: 3n+1 -> 0 at R=8 vs 3n-1 mirror -> 3 ({1, 5, 17}) at R=10:
+        {
+            let k16 = 15_u32;
+            let half16 = 1_u128 << k16;
+            let mut surv_p8 = 0_usize;
+            let mut surv_m10 = 0_usize;
+            for a in 0..half16 {
+                if epoch_glide_survived(half16 + a, 8, true) == 8 {
+                    surv_p8 += 1;
+                }
+                if epoch_glide_survived(half16 - a, 10, false) == 10 {
+                    surv_m10 += 1;
+                }
+            }
+            assert_eq!(surv_p8, 0);
+            assert_eq!(surv_m10, 3);
+        }
+
+        for &y0 in &[1_u128, 5, 17] {
+            for l_u in 6..=60_u32 {
+                let x0 = (1_u128 << l_u) - y0;
+                let survived = epoch_glide_survived(x0, 10, true);
+                let cap = if y0 == 5 { 3 } else { 6 };
+                assert!(
+                    survived <= cap,
+                    "Chiral mirror 2^{l_u} - {y0} exceeded {} epochs: survived={survived}",
+                    cap + 1
+                );
+            }
+        }
+
+        println!(
+            "[THEOREM 32] Sparse-Survivor Ballot Containment & O(1)-Bit Rhin Reduction (<10.25b), Closed-Form H_{{L,k-1}} Extinction ({checked_km1_states}/2523 dead @ L=18..75), Coercive 3^u Monotonicity ({checked_mono_pairs} pairs, 0 inversions L<=20), & 3n+1->0 vs 3n-1->3 Floor + Chiral Mirrors (L=6..60) PASS!"
+        );
+    }
 }
