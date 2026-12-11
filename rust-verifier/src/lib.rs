@@ -1668,6 +1668,130 @@ pub fn verify_collatz_up_to(limit: u64) -> (u64, u32) {
     (champion, max_glide_steps)
 }
 
+/// Machine-certified output of the 4-Axiom LSB Carry-Wave Pair-Extinction Solver on Camp `S_L = [2^{L-1}, 2^L)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FourAxiomCampCertificate {
+    /// Bit-length octave `L` (`S_L = [2^{L-1}, 2^L)`).
+    pub l_bits: u32,
+    /// Total internal proof-tree nodes visited across backpack bits `0 <= d <= L - 1`.
+    pub pre_sky_nodes: u64,
+    /// Surviving leaves reaching the Empty-Sky boundary `d = L - 1` (`|B_{L-1}^{(3n+1)}|`).
+    pub sky_leaves: u64,
+    /// Exact minimal compressed horizon `S_2^*(L)` at which distinct-pair count `P_2^{(+)}(L, S - L + 1) == 0`.
+    pub s2_pair_ballot_star: usize,
+    /// Exact minimal compressed horizon `S_1^*(L)` at which singleton count `N_L^{(+)}(S - L + 1) == 0`.
+    pub s1_sing_ballot_star: usize,
+    /// Exact minimal compressed horizon at which `<= 1` integer in `S_L` has not dropped below `x_0`.
+    pub s2_pair_glide_star: usize,
+    /// Exact minimal compressed horizon at which `0` integers in `S_L` have not dropped below `x_0`.
+    pub s1_sing_glide_star: usize,
+    /// Top ballot/glide survivor `#1` in `S_L`.
+    pub champion_1: u64,
+    /// Runner-up survivor `#2` in `S_L` (whose drop snaps the Theorem 34 Twin-Hiker Rope).
+    pub champion_2: u64,
+}
+
+/// Zero-`unsafe`, zero-floating-point 4-Axiom LSB Carry-Wave Proof-Tree Solver on Camp `S_L = [2^{L-1}, 2^L)`
+/// (`3 <= L <= 32`), enforcing:
+/// 1. Chiral `+1` carry transducer `(3x + 1) >> 1`,
+/// 2. Camp beacon `b_{L-1} = 1` and Empty Sky `b_{\ge L} = 0`,
+/// 3. Distinct-pair extinction threshold `P_2^{(+)} = N_L^{(+)}(N_L^{(+)} - 1) == 0` (`<= 1` survivor),
+/// 4. Certified multi-step ballot floor `r_t >= min_odd_steps_for_glide(t)` across `1 <= t <= 25 L`.
+#[must_use]
+pub fn verify_camp_4axiom_pair_solver(l_bits: u32) -> FourAxiomCampCertificate {
+    assert!((3..=32).contains(&l_bits), "verify_camp_4axiom_pair_solver supports 3 <= L <= 32");
+    let k = (l_bits - 1) as usize;
+    let max_s = 25 * (l_bits as usize) + 2;
+    let mut r_min = vec![0_u32; max_s + 1];
+    for (t, slot) in r_min.iter_mut().enumerate().skip(1) {
+        *slot = min_odd_steps_for_glide(t) as u32;
+    }
+
+    let mut pre_sky_nodes = 0_u64;
+    let mut sky_leaves = 0_u64;
+    let mut top1_bal = (0_usize, 0_u64);
+    let mut top2_bal = (0_usize, 0_u64);
+    let mut top1_gld = (0_usize, 0_u64);
+    let mut top2_gld = (0_usize, 0_u64);
+
+    let mut stack: Vec<(usize, u64, u32, u128, u128)> = Vec::with_capacity(64);
+    stack.push((0, 0, 0, 0, 1));
+
+    while let Some((d, a, r, x_a, pow3)) = stack.pop() {
+        pre_sky_nodes += 1;
+        if d == k {
+            sky_leaves += 1;
+            let x0 = a | (1_u64 << k);
+            let mut xt = x_a + pow3;
+            let mut rt = r;
+            let mut bal_surv = k;
+            let mut gld_surv = k;
+            let mut gld_alive = true;
+            let x0_u128 = u128::from(x0);
+
+            for (t, &rm_t) in r_min.iter().enumerate().take(max_s + 1).skip(k + 1) {
+                let eps = (xt & 1) as u32;
+                if eps == 1 {
+                    xt = (3 * xt + 1) >> 1;
+                    rt += 1;
+                } else {
+                    xt >>= 1;
+                }
+                if gld_alive {
+                    if xt < x0_u128 {
+                        gld_alive = false;
+                    } else {
+                        gld_surv = t;
+                    }
+                }
+                if rt < rm_t {
+                    break;
+                }
+                bal_surv = t;
+            }
+
+            if bal_surv > top1_bal.0 || (bal_surv == top1_bal.0 && x0 > top1_bal.1) {
+                top2_bal = top1_bal;
+                top1_bal = (bal_surv, x0);
+            } else if bal_surv > top2_bal.0 {
+                top2_bal = (bal_surv, x0);
+            }
+
+            if gld_surv > top1_gld.0 || (gld_surv == top1_gld.0 && x0 > top1_gld.1) {
+                top2_gld = top1_gld;
+                top1_gld = (gld_surv, x0);
+            } else if gld_surv > top2_gld.0 {
+                top2_gld = (gld_surv, x0);
+            }
+            continue;
+        }
+
+        for bit in [1_u64, 0_u64] {
+            let a_child = a | (bit << d);
+            let xd = if bit == 0 { x_a } else { x_a + pow3 };
+            let eps = (xd & 1) as u32;
+            let r_next = r + eps;
+            if r_next >= r_min[d + 1] {
+                let x_next = if eps == 1 { (3 * xd + 1) >> 1 } else { xd >> 1 };
+                let pow3_next = if eps == 1 { pow3 * 3 } else { pow3 };
+                stack.push((d + 1, a_child, r_next, x_next, pow3_next));
+            }
+        }
+    }
+
+    FourAxiomCampCertificate {
+        l_bits,
+        pre_sky_nodes,
+        sky_leaves,
+        s2_pair_ballot_star: top2_bal.0 + 1,
+        s1_sing_ballot_star: top1_bal.0 + 1,
+        s2_pair_glide_star: top2_gld.0 + 1,
+        s1_sing_glide_star: top1_gld.0 + 1,
+        champion_1: top1_bal.1,
+        champion_2: top2_bal.1,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -7000,6 +7124,218 @@ mod tests {
 
         println!(
             "[THEOREM 28] Exact FAS == tau_FAS^+ & Moreau Explosion (N_neck^+(40)=1,108,997,894), Fine-Wilf (0/68 err) & Hensel Handoff No-Go (L=42 +0.4912b bounce @ c=16, 45/45 @ c>=17), & Lagarias Equivalence (max dV={worst_lagarias_dv:.6}) PASS!"
+        );
+    }
+
+    #[test]
+    fn theorem29_empty_sky_walsh_duality_lp_carry_leakage_and_4axiom_pair_solver() {
+        // 1. Theorem 37(a): Exact Empty-Sky (b_{>=L} = 0) vs. Infinite-Ceiling (b_{>=L} = 1)
+        //    Walsh Subcube Parity Split & 100% Backpack Annihilation across L = 4..=7, W = 2..=7:
+        let in_b_s_local = |n: usize, s_steps: usize, plus: bool| -> bool {
+            let mut x = n as u128;
+            let mut r = 0_usize;
+            for t in 1..=s_steps {
+                if (x & 1) == 1 {
+                    x = if plus { (3 * x + 1) >> 1 } else { (3 * x - 1) >> 1 };
+                    r += 1;
+                } else {
+                    x >>= 1;
+                }
+                if r < min_odd_steps_for_glide(t) {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let fwht_in_place = |h: &mut [f64]| {
+            let n = h.len();
+            let mut step = 1_usize;
+            while step < n {
+                let jump = step * 2;
+                for i in (0..n).step_by(jump) {
+                    for j in 0..step {
+                        let u = h[i + j];
+                        let v = h[i + j + step];
+                        h[i + j] = u + v;
+                        h[i + j + step] = u - v;
+                    }
+                }
+                step = jump;
+            }
+            let inv_n = 1.0 / (n as f64);
+            for val in h.iter_mut() {
+                *val *= inv_n;
+            }
+        };
+
+        let mut walsh_checks = 0_usize;
+        for l_b in 4..=7_usize {
+            let k = l_b - 1;
+            let low_mask = (1_usize << k) - 1;
+            for w_win in 2..=7_usize {
+                let s_tot = k + w_win;
+                if s_tot > 13 {
+                    continue;
+                }
+                let n_mod = 1_usize << s_tot;
+                let mut ind = vec![0.0_f64; n_mod];
+                for (n, slot) in ind.iter_mut().enumerate() {
+                    if in_b_s_local(n, s_tot, true) {
+                        *slot = 1.0;
+                    }
+                }
+
+                let n_plus = ind[(1 << k)..(1 << l_b)].iter().map(|&v| v as usize).sum::<usize>();
+                let n_minus_twos = ind[(n_mod - (1 << k))..n_mod].iter().map(|&v| v as usize).sum::<usize>();
+                let n_minus_direct = (1..=(1_usize << k)).filter(|&y| in_b_s_local(y, s_tot, false)).count();
+                assert_eq!(n_minus_twos, n_minus_direct);
+
+                // Verify 100% backpack annihilation on Camp L indicator:
+                let mut camp_ind = vec![0.0_f64; n_mod];
+                for slot in camp_ind.iter_mut().take(1 << l_b).skip(1 << k) {
+                    *slot = 1.0;
+                }
+                fwht_in_place(&mut camp_ind);
+                for (a_idx, &coeff) in camp_ind.iter().enumerate() {
+                    if (a_idx & low_mask) != 0 {
+                        assert_eq!(coeff, 0.0, "Backpack Walsh mode must vanish identically at A={a_idx}");
+                    }
+                }
+
+                fwht_in_place(&mut ind);
+                let mut w_even = 0.0_f64;
+                let mut w_odd = 0.0_f64;
+                for mask in 0..(1_usize << w_win) {
+                    let a_idx = mask << k;
+                    let beta0 = mask & 1;
+                    let w_sky = (mask >> 1).count_ones();
+                    let sign = if beta0 == 0 { 1.0 } else { -1.0 };
+                    let term = sign * ind[a_idx];
+                    if (w_sky & 1) == 0 {
+                        w_even += term;
+                    } else {
+                        w_odd += term;
+                    }
+                }
+                let scale = (1_usize << k) as f64;
+                w_even *= scale;
+                w_odd *= scale;
+                assert!(((w_even + w_odd) - (n_plus as f64)).abs() < 1e-10);
+                assert!(((w_even - w_odd) - (n_minus_twos as f64)).abs() < 1e-10);
+
+                let p2_plus = (n_plus * n_plus.saturating_sub(1)) as f64;
+                let p2_minus = (n_minus_twos * n_minus_twos.saturating_sub(1)) as f64;
+                assert!(((p2_plus - p2_minus) - 2.0 * w_odd * (2.0 * w_even - 1.0)).abs() < 1e-9);
+                walsh_checks += 1;
+            }
+        }
+        assert!(walsh_checks >= 20);
+
+        // 2. Theorem 37(b): Sharp L <= 3 vs. L >= 4 Continuous 4-Axiom Carry-LP Phase Transition
+        //    in Pure Zero-Floating-Point Exact Fixed-Denominator Rational Arithmetic (SCALE = 3 * 2^112):
+        assert!(!in_b_s_local(3, 4, true), "L=2 locked integer x_0=3 must violate ballot at S=4");
+        assert!(in_b_s_local(7, 6, true) && !in_b_s_local(7, 7, true), "L=3 locked x_0=7 must die at S=7");
+
+        let scale_one: i128 = 3_i128 << 112;
+        let two_thirds: i128 = 2_i128 << 112;
+        let one_third: i128 = 1_i128 << 112;
+        let half_exact = |v: i128| -> i128 {
+            assert_eq!(v & 1, 0, "Exact rational dyadic division overflowed 2^112 precision");
+            v >> 1
+        };
+
+        let verify_rational_k1_lp = |l_b: usize, s_steps: usize, bit3: i128| {
+            let mut x = vec![0_i128; l_b + 2];
+            x[0] = scale_one;
+            x[1] = scale_one;
+            x[2] = two_thirds;
+            if l_b >= 5 {
+                x[3] = bit3 * scale_one;
+            }
+            x[l_b - 1] = scale_one; // Camp Beacon, with Empty Sky x[>= l_b] == 0!
+
+            let mut r_sum = 0_i128;
+            for t in 0..s_steps {
+                let eps = x[0];
+                let expected_eps = if t < 2 { scale_one } else { two_thirds };
+                assert_eq!(eps, expected_eps);
+                r_sum += eps;
+                let rm = (min_odd_steps_for_glide(t + 1) as i128) * scale_one;
+                assert!(rm <= r_sum, "Rational LP ballot violated at L={l_b}, t={}", t + 1);
+                let b_t = x.len();
+                assert_eq!(x[b_t - 1], 0);
+
+                let mut xn = vec![0_i128; b_t + 1];
+                let mut d = eps;
+                for i in 1..b_t {
+                    let a = x[i];
+                    let xp = x[i - 1];
+                    let y = if i == 1 { eps } else { eps.min(xp) };
+                    let mcc_lo = 0_i128.max(eps + xp - scale_one);
+                    let mcc_hi = eps.min(xp);
+                    assert!(mcc_lo <= y && y <= mcc_hi);
+
+                    let s_in = a + y + d;
+                    let c_lo = 0_i128
+                        .max(a + y - scale_one)
+                        .max(a + d - scale_one)
+                        .max(y + d - scale_one)
+                        .max(half_exact(s_in - scale_one));
+                    let c_hi = scale_one
+                        .min(a + y)
+                        .min(a + d)
+                        .min(y + d)
+                        .min(half_exact(s_in));
+                    assert!(c_lo <= c_hi, "Carry interval empty at L={l_b}, t={t}, i={i}");
+                    let c = if t >= 2 && i == 1 { half_exact(a) + one_third } else { c_lo };
+                    assert!(c_lo <= c && c <= c_hi);
+                    let xo = s_in - 2 * c;
+                    assert!((0..=scale_one).contains(&xo));
+                    xn[i - 1] = xo;
+                    d = c;
+                }
+                xn[b_t - 1] = d;
+                x = xn;
+            }
+        };
+
+        for &l_b in &[4_usize, 5, 8, 16, 47, 65] {
+            verify_rational_k1_lp(l_b, 32, 0);
+            if l_b >= 5 {
+                verify_rational_k1_lp(l_b, 32, 1);
+            }
+        }
+
+        // 3. Theorem 37(c): Zero-Unsafe 4-Axiom LSB Carry-Wave Pair-Extinction Proof-Tree Solver
+        //    across Camps L = 3..=24 (16.78M integers), certifying S_2*(L) <= S_1*(L) < 25 L
+        //    and 100% Ballot == Altitude-Glide Extinction Equality:
+        let mut max_saved_steps = 0_usize;
+        for l_u in 3..=24_u32 {
+            let cert = verify_camp_4axiom_pair_solver(l_u);
+            assert_eq!(cert.s2_pair_ballot_star, cert.s2_pair_glide_star);
+            assert_eq!(cert.s1_sing_ballot_star, cert.s1_sing_glide_star);
+            assert!(cert.s2_pair_ballot_star <= cert.s1_sing_ballot_star);
+            assert!(cert.s1_sing_ballot_star < 25 * (l_u as usize));
+            let saved = cert.s1_sing_ballot_star - cert.s2_pair_ballot_star;
+            if saved > max_saved_steps {
+                max_saved_steps = saved;
+            }
+            if l_u == 10 {
+                assert_eq!(cert.s2_pair_ballot_star, 39);
+                assert_eq!(cert.s1_sing_ballot_star, 81);
+                assert_eq!(cert.champion_1, 703);
+            }
+            if l_u == 24 {
+                assert_eq!(cert.sky_leaves, 168_807);
+                assert_eq!(cert.s2_pair_ballot_star, 249);
+                assert_eq!(cert.s1_sing_ballot_star, 287);
+            }
+        }
+        assert!(max_saved_steps >= 42);
+
+        println!(
+            "[THEOREM 29] Empty-Sky vs Infinite-Ceiling Walsh Split ({walsh_checks} grids), L<=3 vs L>=4 Exact Rational Carry-LP Phase Transition, & 4-Axiom LSB Pair Solver (L=3..24, max saved={max_saved_steps} steps, 100% ballot==glide) PASS!"
         );
     }
 }

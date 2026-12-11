@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you reference these theorems, algorithms, or verification certificates, please cite this monograph."
 title: "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem"
-version: "13.0.0"
+version: "14.0.0"
 date-released: "2026-12-11"
 authors:
   - family-names: "Hill"

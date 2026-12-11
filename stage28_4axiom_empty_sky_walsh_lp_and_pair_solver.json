@@ -1,0 +1,869 @@
+{
+  "stage": 28,
+  "monograph_version": "v14",
+  "theorem": 37,
+  "empty_sky_walsh_split_records": [
+    {
+      "L": 4,
+      "W": 2,
+      "S": 5,
+      "N_plus": 1,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 1.5,
+      "W_odd_sky": -0.5,
+      "P2_plus": 0,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 4,
+      "W": 4,
+      "S": 7,
+      "N_plus": 0,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 1.0,
+      "W_odd_sky": -1.0,
+      "P2_plus": 0,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 4,
+      "W": 6,
+      "S": 9,
+      "N_plus": 0,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 1.0,
+      "W_odd_sky": -1.0,
+      "P2_plus": 0,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 4,
+      "W": 8,
+      "S": 11,
+      "N_plus": 0,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 1.0,
+      "W_odd_sky": -1.0,
+      "P2_plus": 0,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 5,
+      "W": 2,
+      "S": 6,
+      "N_plus": 2,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 2.0,
+      "W_odd_sky": 0.0,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 5,
+      "W": 4,
+      "S": 8,
+      "N_plus": 2,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 2.0,
+      "W_odd_sky": 0.0,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 5,
+      "W": 6,
+      "S": 10,
+      "N_plus": 2,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 2.0,
+      "W_odd_sky": 0.0,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 5,
+      "W": 8,
+      "S": 12,
+      "N_plus": 2,
+      "N_minus_twos_comp": 2,
+      "W_even_sky": 2.0,
+      "W_odd_sky": 0.0,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 2
+    },
+    {
+      "L": 6,
+      "W": 2,
+      "S": 7,
+      "N_plus": 3,
+      "N_minus_twos_comp": 4,
+      "W_even_sky": 3.5,
+      "W_odd_sky": -0.5,
+      "P2_plus": 6,
+      "P2_minus_twos_comp": 12
+    },
+    {
+      "L": 6,
+      "W": 4,
+      "S": 9,
+      "N_plus": 2,
+      "N_minus_twos_comp": 4,
+      "W_even_sky": 3.0,
+      "W_odd_sky": -1.0,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 12
+    },
+    {
+      "L": 6,
+      "W": 6,
+      "S": 11,
+      "N_plus": 2,
+      "N_minus_twos_comp": 3,
+      "W_even_sky": 2.5,
+      "W_odd_sky": -0.5,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 6
+    },
+    {
+      "L": 6,
+      "W": 8,
+      "S": 13,
+      "N_plus": 2,
+      "N_minus_twos_comp": 3,
+      "W_even_sky": 2.5,
+      "W_odd_sky": -0.5,
+      "P2_plus": 2,
+      "P2_minus_twos_comp": 6
+    },
+    {
+      "L": 7,
+      "W": 2,
+      "S": 8,
+      "N_plus": 5,
+      "N_minus_twos_comp": 6,
+      "W_even_sky": 5.5,
+      "W_odd_sky": -0.5,
+      "P2_plus": 20,
+      "P2_minus_twos_comp": 30
+    },
+    {
+      "L": 7,
+      "W": 4,
+      "S": 10,
+      "N_plus": 5,
+      "N_minus_twos_comp": 4,
+      "W_even_sky": 4.5,
+      "W_odd_sky": 0.5,
+      "P2_plus": 20,
+      "P2_minus_twos_comp": 12
+    },
+    {
+      "L": 7,
+      "W": 6,
+      "S": 12,
+      "N_plus": 5,
+      "N_minus_twos_comp": 3,
+      "W_even_sky": 4.0,
+      "W_odd_sky": 1.0,
+      "P2_plus": 20,
+      "P2_minus_twos_comp": 6
+    },
+    {
+      "L": 7,
+      "W": 8,
+      "S": 14,
+      "N_plus": 5,
+      "N_minus_twos_comp": 3,
+      "W_even_sky": 4.0,
+      "W_odd_sky": 1.0,
+      "P2_plus": 20,
+      "P2_minus_twos_comp": 6
+    }
+  ],
+  "continuous_4axiom_lp_phase_transition": [
+    {
+      "L": 2,
+      "singleton_3n_plus_1": {
+        "L": 2,
+        "S": 35,
+        "plus": true,
+        "pair_mode": false,
+        "feasible": false,
+        "status": 2,
+        "max_r_S": null,
+        "n_vars": 2174,
+        "elapsed_s": 0.0202
+      },
+      "pair_3n_plus_1": {
+        "L": 2,
+        "S": 35,
+        "plus": true,
+        "pair_mode": true,
+        "feasible": false,
+        "status": 2,
+        "max_r_S": null,
+        "n_vars": 4348,
+        "elapsed_s": 0.0338
+      },
+      "singleton_3n_minus_1": {
+        "L": 2,
+        "S": 35,
+        "plus": false,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 35.0,
+        "n_vars": 2174,
+        "elapsed_s": 0.0233
+      }
+    },
+    {
+      "L": 3,
+      "singleton_3n_plus_1": {
+        "L": 3,
+        "S": 35,
+        "plus": true,
+        "pair_mode": false,
+        "feasible": false,
+        "status": 2,
+        "max_r_S": null,
+        "n_vars": 2280,
+        "elapsed_s": 0.0192
+      },
+      "pair_3n_plus_1": {
+        "L": 3,
+        "S": 35,
+        "plus": true,
+        "pair_mode": true,
+        "feasible": false,
+        "status": 2,
+        "max_r_S": null,
+        "n_vars": 4560,
+        "elapsed_s": 0.0345
+      },
+      "singleton_3n_minus_1": {
+        "L": 3,
+        "S": 35,
+        "plus": false,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 35.0,
+        "n_vars": 2280,
+        "elapsed_s": 0.0238
+      }
+    },
+    {
+      "L": 4,
+      "singleton_3n_plus_1": {
+        "L": 4,
+        "S": 35,
+        "plus": true,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.734244,
+        "n_vars": 2386,
+        "elapsed_s": 1.1279
+      },
+      "pair_3n_plus_1": {
+        "L": 4,
+        "S": 35,
+        "plus": true,
+        "pair_mode": true,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.451512,
+        "n_vars": 4772,
+        "elapsed_s": 1.5292
+      },
+      "singleton_3n_minus_1": {
+        "L": 4,
+        "S": 35,
+        "plus": false,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 35.0,
+        "n_vars": 2386,
+        "elapsed_s": 0.0325
+      }
+    },
+    {
+      "L": 5,
+      "singleton_3n_plus_1": {
+        "L": 5,
+        "S": 35,
+        "plus": true,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.888422,
+        "n_vars": 2492,
+        "elapsed_s": 1.4195
+      },
+      "pair_3n_plus_1": {
+        "L": 5,
+        "S": 35,
+        "plus": true,
+        "pair_mode": true,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.888422,
+        "n_vars": 4984,
+        "elapsed_s": 2.062
+      },
+      "singleton_3n_minus_1": {
+        "L": 5,
+        "S": 35,
+        "plus": false,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 35.0,
+        "n_vars": 2492,
+        "elapsed_s": 0.0328
+      }
+    },
+    {
+      "L": 6,
+      "singleton_3n_plus_1": {
+        "L": 6,
+        "S": 35,
+        "plus": true,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.959779,
+        "n_vars": 2598,
+        "elapsed_s": 1.7878
+      },
+      "pair_3n_plus_1": {
+        "L": 6,
+        "S": 35,
+        "plus": true,
+        "pair_mode": true,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.959779,
+        "n_vars": 5196,
+        "elapsed_s": 2.3694
+      },
+      "singleton_3n_minus_1": {
+        "L": 6,
+        "S": 35,
+        "plus": false,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 35.0,
+        "n_vars": 2598,
+        "elapsed_s": 0.0338
+      }
+    },
+    {
+      "L": 7,
+      "singleton_3n_plus_1": {
+        "L": 7,
+        "S": 35,
+        "plus": true,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.984737,
+        "n_vars": 2704,
+        "elapsed_s": 2.0009
+      },
+      "pair_3n_plus_1": {
+        "L": 7,
+        "S": 35,
+        "plus": true,
+        "pair_mode": true,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 34.984737,
+        "n_vars": 5408,
+        "elapsed_s": 2.6024
+      },
+      "singleton_3n_minus_1": {
+        "L": 7,
+        "S": 35,
+        "plus": false,
+        "pair_mode": false,
+        "feasible": true,
+        "status": 0,
+        "max_r_S": 35.0,
+        "n_vars": 2704,
+        "elapsed_s": 0.0348
+      }
+    }
+  ],
+  "lp_horizon_curve_L3": [
+    [
+      1,
+      1.0
+    ],
+    [
+      2,
+      2.0
+    ],
+    [
+      3,
+      3.0
+    ],
+    [
+      4,
+      3.0
+    ],
+    [
+      5,
+      4.0
+    ],
+    [
+      6,
+      4.0
+    ],
+    [
+      7,
+      null
+    ],
+    [
+      8,
+      null
+    ],
+    [
+      9,
+      null
+    ],
+    [
+      10,
+      null
+    ],
+    [
+      11,
+      null
+    ],
+    [
+      12,
+      null
+    ],
+    [
+      13,
+      null
+    ],
+    [
+      14,
+      null
+    ],
+    [
+      15,
+      null
+    ],
+    [
+      16,
+      null
+    ],
+    [
+      17,
+      null
+    ],
+    [
+      18,
+      null
+    ],
+    [
+      19,
+      null
+    ],
+    [
+      20,
+      null
+    ],
+    [
+      21,
+      null
+    ]
+  ],
+  "lp_horizon_curve_L4": [
+    [
+      1,
+      1.0
+    ],
+    [
+      2,
+      2.0
+    ],
+    [
+      3,
+      3.0
+    ],
+    [
+      4,
+      4.0
+    ],
+    [
+      5,
+      4.75
+    ],
+    [
+      6,
+      5.75
+    ],
+    [
+      7,
+      6.75
+    ],
+    [
+      8,
+      7.75
+    ],
+    [
+      9,
+      8.740575
+    ],
+    [
+      10,
+      9.739297
+    ],
+    [
+      11,
+      10.739297
+    ],
+    [
+      12,
+      11.737824
+    ],
+    [
+      13,
+      12.735988
+    ],
+    [
+      14,
+      13.735822
+    ],
+    [
+      15,
+      14.735768
+    ],
+    [
+      16,
+      15.734914
+    ],
+    [
+      17,
+      16.73471
+    ],
+    [
+      18,
+      17.734636
+    ],
+    [
+      19,
+      18.734434
+    ],
+    [
+      20,
+      19.734429
+    ],
+    [
+      21,
+      20.734361
+    ]
+  ],
+  "lsb_4axiom_pair_solver_L4_to_24": [
+    {
+      "L": 4,
+      "camp_size": 8,
+      "pre_sky_nodes": 5,
+      "sky_leaves": 2,
+      "sky_survival_frac": 0.25,
+      "S2_pair_star": 5,
+      "S1_sing_star": 7,
+      "S2_over_L": 1.25,
+      "S1_over_L": 1.75,
+      "horizon_saved_steps": 2,
+      "champ_1": 15,
+      "champ_2": 11
+    },
+    {
+      "L": 5,
+      "camp_size": 16,
+      "pre_sky_nodes": 8,
+      "sky_leaves": 3,
+      "sky_survival_frac": 0.1875,
+      "S2_pair_star": 56,
+      "S1_sing_star": 59,
+      "S2_over_L": 11.2,
+      "S1_over_L": 11.8,
+      "horizon_saved_steps": 3,
+      "champ_1": 27,
+      "champ_2": 31
+    },
+    {
+      "L": 6,
+      "camp_size": 32,
+      "pre_sky_nodes": 12,
+      "sky_leaves": 4,
+      "sky_survival_frac": 0.125,
+      "S2_pair_star": 54,
+      "S1_sing_star": 54,
+      "S2_over_L": 9.0,
+      "S1_over_L": 9.0,
+      "horizon_saved_steps": 0,
+      "champ_1": 63,
+      "champ_2": 47
+    },
+    {
+      "L": 7,
+      "camp_size": 64,
+      "pre_sky_nodes": 20,
+      "sky_leaves": 8,
+      "sky_survival_frac": 0.125,
+      "S2_pair_star": 45,
+      "S1_sing_star": 51,
+      "S2_over_L": 6.4286,
+      "S1_over_L": 7.2857,
+      "horizon_saved_steps": 6,
+      "champ_1": 71,
+      "champ_2": 91
+    },
+    {
+      "L": 8,
+      "camp_size": 128,
+      "pre_sky_nodes": 33,
+      "sky_leaves": 13,
+      "sky_survival_frac": 0.101562,
+      "S2_pair_star": 31,
+      "S1_sing_star": 40,
+      "S2_over_L": 3.875,
+      "S1_over_L": 5.0,
+      "horizon_saved_steps": 9,
+      "champ_1": 155,
+      "champ_2": 223
+    },
+    {
+      "L": 9,
+      "camp_size": 256,
+      "pre_sky_nodes": 52,
+      "sky_leaves": 19,
+      "sky_survival_frac": 0.074219,
+      "S2_pair_star": 27,
+      "S1_sing_star": 40,
+      "S2_over_L": 3.0,
+      "S1_over_L": 4.4444,
+      "horizon_saved_steps": 13,
+      "champ_1": 447,
+      "champ_2": 495
+    },
+    {
+      "L": 10,
+      "camp_size": 512,
+      "pre_sky_nodes": 90,
+      "sky_leaves": 38,
+      "sky_survival_frac": 0.074219,
+      "S2_pair_star": 39,
+      "S1_sing_star": 81,
+      "S2_over_L": 3.9,
+      "S1_over_L": 8.1,
+      "horizon_saved_steps": 42,
+      "champ_1": 703,
+      "champ_2": 671
+    },
+    {
+      "L": 11,
+      "camp_size": 1024,
+      "pre_sky_nodes": 154,
+      "sky_leaves": 64,
+      "sky_survival_frac": 0.0625,
+      "S2_pair_star": 80,
+      "S1_sing_star": 81,
+      "S2_over_L": 7.2727,
+      "S1_over_L": 7.3636,
+      "horizon_saved_steps": 1,
+      "champ_1": 1407,
+      "champ_2": 1055
+    },
+    {
+      "L": 12,
+      "camp_size": 2048,
+      "pre_sky_nodes": 282,
+      "sky_leaves": 128,
+      "sky_survival_frac": 0.0625,
+      "S2_pair_star": 54,
+      "S1_sing_star": 80,
+      "S2_over_L": 4.5,
+      "S1_over_L": 6.6667,
+      "horizon_saved_steps": 26,
+      "champ_1": 2111,
+      "champ_2": 3071
+    },
+    {
+      "L": 13,
+      "camp_size": 4096,
+      "pre_sky_nodes": 508,
+      "sky_leaves": 226,
+      "sky_survival_frac": 0.055176,
+      "S2_pair_star": 73,
+      "S1_sing_star": 77,
+      "S2_over_L": 5.6154,
+      "S1_over_L": 5.9231,
+      "horizon_saved_steps": 4,
+      "champ_1": 7279,
+      "champ_2": 7527
+    },
+    {
+      "L": 14,
+      "camp_size": 8192,
+      "pre_sky_nodes": 875,
+      "sky_leaves": 367,
+      "sky_survival_frac": 0.0448,
+      "S2_pair_star": 83,
+      "S1_sing_star": 105,
+      "S2_over_L": 5.9286,
+      "S1_over_L": 7.5,
+      "horizon_saved_steps": 22,
+      "champ_1": 10087,
+      "champ_2": 15039
+    },
+    {
+      "L": 15,
+      "camp_size": 16384,
+      "pre_sky_nodes": 1609,
+      "sky_leaves": 734,
+      "sky_survival_frac": 0.0448,
+      "S2_pair_star": 75,
+      "S1_sing_star": 81,
+      "S2_over_L": 5.0,
+      "S1_over_L": 5.4,
+      "horizon_saved_steps": 6,
+      "champ_1": 22559,
+      "champ_2": 28671
+    },
+    {
+      "L": 16,
+      "camp_size": 32768,
+      "pre_sky_nodes": 2904,
+      "sky_leaves": 1295,
+      "sky_survival_frac": 0.03952,
+      "S2_pair_star": 129,
+      "S1_sing_star": 135,
+      "S2_over_L": 8.0625,
+      "S1_over_L": 8.4375,
+      "horizon_saved_steps": 6,
+      "champ_1": 35655,
+      "champ_2": 45127
+    },
+    {
+      "L": 17,
+      "camp_size": 65536,
+      "pre_sky_nodes": 5018,
+      "sky_leaves": 2114,
+      "sky_survival_frac": 0.032257,
+      "S2_pair_star": 121,
+      "S1_sing_star": 124,
+      "S2_over_L": 7.1176,
+      "S1_over_L": 7.2941,
+      "horizon_saved_steps": 3,
+      "champ_1": 75007,
+      "champ_2": 84383
+    },
+    {
+      "L": 18,
+      "camp_size": 131072,
+      "pre_sky_nodes": 9246,
+      "sky_leaves": 4228,
+      "sky_survival_frac": 0.032257,
+      "S2_pair_star": 116,
+      "S1_sing_star": 124,
+      "S2_over_L": 6.4444,
+      "S1_over_L": 6.8889,
+      "horizon_saved_steps": 8,
+      "champ_1": 206847,
+      "champ_2": 204015
+    },
+    {
+      "L": 19,
+      "camp_size": 262144,
+      "pre_sky_nodes": 16741,
+      "sky_leaves": 7495,
+      "sky_survival_frac": 0.028591,
+      "S2_pair_star": 167,
+      "S1_sing_star": 173,
+      "S2_over_L": 8.7895,
+      "S1_over_L": 9.1053,
+      "horizon_saved_steps": 6,
+      "champ_1": 381727,
+      "champ_2": 401151
+    },
+    {
+      "L": 20,
+      "camp_size": 524288,
+      "pre_sky_nodes": 31731,
+      "sky_leaves": 14990,
+      "sky_survival_frac": 0.028591,
+      "S2_pair_star": 176,
+      "S1_sing_star": 183,
+      "S2_over_L": 8.8,
+      "S1_over_L": 9.15,
+      "horizon_saved_steps": 7,
+      "champ_1": 1027431,
+      "champ_2": 626331
+    },
+    {
+      "L": 21,
+      "camp_size": 1048576,
+      "pre_sky_nodes": 59059,
+      "sky_leaves": 27328,
+      "sky_survival_frac": 0.026062,
+      "S2_pair_star": 222,
+      "S1_sing_star": 224,
+      "S2_over_L": 10.5714,
+      "S1_over_L": 10.6667,
+      "horizon_saved_steps": 2,
+      "champ_1": 1126015,
+      "champ_2": 1689023
+    },
+    {
+      "L": 22,
+      "camp_size": 2097152,
+      "pre_sky_nodes": 105670,
+      "sky_leaves": 46611,
+      "sky_survival_frac": 0.022226,
+      "S2_pair_star": 221,
+      "S1_sing_star": 224,
+      "S2_over_L": 10.0455,
+      "S1_over_L": 10.1818,
+      "horizon_saved_steps": 3,
+      "champ_1": 2252031,
+      "champ_2": 2533535
+    },
+    {
+      "L": 23,
+      "camp_size": 4194304,
+      "pre_sky_nodes": 198892,
+      "sky_leaves": 93222,
+      "sky_survival_frac": 0.022226,
+      "S2_pair_star": 222,
+      "S1_sing_star": 246,
+      "S2_over_L": 9.6522,
+      "S1_over_L": 10.6957,
+      "horizon_saved_steps": 24,
+      "champ_1": 8088063,
+      "champ_2": 6631675
+    },
+    {
+      "L": 24,
+      "camp_size": 8388608,
+      "pre_sky_nodes": 367699,
+      "sky_leaves": 168807,
+      "sky_survival_frac": 0.020123,
+      "S2_pair_star": 249,
+      "S1_sing_star": 287,
+      "S2_over_L": 10.375,
+      "S1_over_L": 11.9583,
+      "horizon_saved_steps": 38,
+      "champ_1": 13421671,
+      "champ_2": 14378779
+    }
+  ]
+}
