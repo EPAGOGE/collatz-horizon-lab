@@ -1,0 +1,20 @@
+# Build caches & OS artifacts
+.DS_Store
+.mpl-cache/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Rust build artifacts & compiled binaries
+rust-verifier/target/
+rust-verifier/collatz_rust_verifier
+
+# LaTeX intermediate files (keep compiled PDFs in paper/)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+!paper/*.pdf

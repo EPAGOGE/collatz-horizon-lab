@@ -1,0 +1,42 @@
+name: Build Paper & Verify Zero-Unsafe Rust Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rust-verify:
+    name: Zero-Unsafe Rust Algebraic Suites
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check all 16 test suites (#![forbid(unsafe_code)])
+        run: cargo check --manifest-path rust-verifier/Cargo.toml --tests
+      - name: Run fast algebraic & exponential-horizon theorem suites
+        run: make verify-fast
+
+  build-paper:
+    name: Build Monograph v9 & Technical Note PDFs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            cm-super
+      - name: Compile Monograph v9 & Companion Technical Note
+        run: make paper
+      - name: Upload Compiled PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: collatz-monograph-v9-pdfs
+          path: paper/*.pdf

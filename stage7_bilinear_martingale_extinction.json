@@ -1,0 +1,1095 @@
+{
+  "elapsed_s": 2.0,
+  "linear_extinction_slope_S_over_L": 8.3455,
+  "rademacher_martingale_L14": {
+    "L": 14,
+    "N_L": 16384,
+    "exact_extinction_horizon_S_ext": 105,
+    "S_ext_over_L_ratio": 7.5,
+    "martingale_identity_audits": [
+      {
+        "S": 20,
+        "L": 14,
+        "exact_survivors": 407,
+        "haar_expectation": 427.0,
+        "scale_L_conditional_expectation": 427.0,
+        "total_signed_martingale_sum": -20.0,
+        "martingale_rss_std_benchmark": 10.9239,
+        "no_sign_triangle_upper_sum": 458.375,
+        "triangle_over_actual_blowup": 22.92,
+        "identity_abs_error": 0.0
+      },
+      {
+        "S": 40,
+        "L": 14,
+        "exact_survivors": 97,
+        "haar_expectation": 95.40968,
+        "scale_L_conditional_expectation": 95.40968,
+        "total_signed_martingale_sum": 1.59032,
+        "martingale_rss_std_benchmark": 8.67655,
+        "no_sign_triangle_upper_sum": 646.716,
+        "triangle_over_actual_blowup": 406.66,
+        "identity_abs_error": 0.0
+      },
+      {
+        "S": 60,
+        "L": 14,
+        "exact_survivors": 25,
+        "haar_expectation": 31.49317,
+        "scale_L_conditional_expectation": 31.49317,
+        "total_signed_martingale_sum": -6.49317,
+        "martingale_rss_std_benchmark": 5.3238,
+        "no_sign_triangle_upper_sum": 375.906,
+        "triangle_over_actual_blowup": 57.89,
+        "identity_abs_error": 0.0
+      },
+      {
+        "S": 100,
+        "L": 14,
+        "exact_survivors": 1,
+        "haar_expectation": 3.9105,
+        "scale_L_conditional_expectation": 3.9105,
+        "total_signed_martingale_sum": -2.9105,
+        "martingale_rss_std_benchmark": 1.35314,
+        "no_sign_triangle_upper_sum": 71.409,
+        "triangle_over_actual_blowup": 24.53,
+        "identity_abs_error": 0.0
+      },
+      {
+        "S": 160,
+        "L": 14,
+        "exact_survivors": 0,
+        "haar_expectation": 0.28275,
+        "scale_L_conditional_expectation": 0.28275,
+        "total_signed_martingale_sum": -0.28275,
+        "martingale_rss_std_benchmark": 0.09163,
+        "no_sign_triangle_upper_sum": 4.942,
+        "triangle_over_actual_blowup": 17.48,
+        "identity_abs_error": 5.55e-17
+      },
+      {
+        "S": 220,
+        "L": 14,
+        "exact_survivors": 0,
+        "haar_expectation": 0.02285,
+        "scale_L_conditional_expectation": 0.02285,
+        "total_signed_martingale_sum": -0.02285,
+        "martingale_rss_std_benchmark": 0.00731,
+        "no_sign_triangle_upper_sum": 0.391,
+        "triangle_over_actual_blowup": 17.1,
+        "identity_abs_error": 3.47e-18
+      },
+      {
+        "S": 280,
+        "L": 14,
+        "exact_survivors": 0,
+        "haar_expectation": 0.00201,
+        "scale_L_conditional_expectation": 0.00201,
+        "total_signed_martingale_sum": -0.00201,
+        "martingale_rss_std_benchmark": 0.00064,
+        "no_sign_triangle_upper_sum": 0.034,
+        "triangle_over_actual_blowup": 16.9,
+        "identity_abs_error": 4.34e-19
+      },
+      {
+        "S": 320,
+        "L": 14,
+        "exact_survivors": 0,
+        "haar_expectation": 0.00042,
+        "scale_L_conditional_expectation": 0.00042,
+        "total_signed_martingale_sum": -0.00042,
+        "martingale_rss_std_benchmark": 0.00014,
+        "no_sign_triangle_upper_sum": 0.007,
+        "triangle_over_actual_blowup": 16.82,
+        "identity_abs_error": 5.42e-20
+      }
+    ],
+    "survival_vs_haar_curve": [
+      {
+        "S": 2,
+        "exact_survivors": 4096,
+        "haar_expectation": 4096.0
+      },
+      {
+        "S": 4,
+        "exact_survivors": 3072,
+        "haar_expectation": 3072.0
+      },
+      {
+        "S": 6,
+        "exact_survivors": 2048,
+        "haar_expectation": 2048.0
+      },
+      {
+        "S": 8,
+        "exact_survivors": 1216,
+        "haar_expectation": 1216.0
+      },
+      {
+        "S": 10,
+        "exact_survivors": 1024,
+        "haar_expectation": 1024.0
+      },
+      {
+        "S": 12,
+        "exact_survivors": 904,
+        "haar_expectation": 904.0
+      },
+      {
+        "S": 14,
+        "exact_survivors": 734,
+        "haar_expectation": 734.0
+      },
+      {
+        "S": 16,
+        "exact_survivors": 528,
+        "haar_expectation": 528.5
+      },
+      {
+        "S": 18,
+        "exact_survivors": 464,
+        "haar_expectation": 468.4375
+      },
+      {
+        "S": 20,
+        "exact_survivors": 407,
+        "haar_expectation": 427.0
+      },
+      {
+        "S": 22,
+        "exact_survivors": 353,
+        "haar_expectation": 364.1484375
+      },
+      {
+        "S": 24,
+        "exact_survivors": 279,
+        "haar_expectation": 279.8642578125
+      },
+      {
+        "S": 26,
+        "exact_survivors": 248,
+        "haar_expectation": 253.26513671875
+      },
+      {
+        "S": 28,
+        "exact_survivors": 211,
+        "haar_expectation": 215.1236572265625
+      },
+      {
+        "S": 30,
+        "exact_survivors": 192,
+        "haar_expectation": 194.87417602539062
+      },
+      {
+        "S": 32,
+        "exact_survivors": 161,
+        "haar_expectation": 157.72813034057617
+      },
+      {
+        "S": 34,
+        "exact_survivors": 149,
+        "haar_expectation": 144.87994766235352
+      },
+      {
+        "S": 36,
+        "exact_survivors": 129,
+        "haar_expectation": 125.80937242507935
+      },
+      {
+        "S": 38,
+        "exact_survivors": 118,
+        "haar_expectation": 115.32051455974579
+      },
+      {
+        "S": 40,
+        "exact_survivors": 97,
+        "haar_expectation": 95.40967643260956
+      },
+      {
+        "S": 42,
+        "exact_survivors": 89,
+        "haar_expectation": 88.33358184248209
+      },
+      {
+        "S": 44,
+        "exact_survivors": 72,
+        "haar_expectation": 77.67360668256879
+      },
+      {
+        "S": 46,
+        "exact_survivors": 60,
+        "haar_expectation": 62.85258498555049
+      },
+      {
+        "S": 48,
+        "exact_survivors": 53,
+        "haar_expectation": 57.95488732698141
+      },
+      {
+        "S": 50,
+        "exact_survivors": 48,
+        "haar_expectation": 54.34063393389806
+      },
+      {
+        "S": 52,
+        "exact_survivors": 42,
+        "haar_expectation": 48.556835988361854
+      },
+      {
+        "S": 54,
+        "exact_survivors": 31,
+        "haar_expectation": 40.05235971485581
+      },
+      {
+        "S": 56,
+        "exact_survivors": 29,
+        "haar_expectation": 37.15723336414976
+      },
+      {
+        "S": 58,
+        "exact_survivors": 26,
+        "haar_expectation": 34.99217489705336
+      },
+      {
+        "S": 60,
+        "exact_survivors": 25,
+        "haar_expectation": 31.493171729481958
+      },
+      {
+        "S": 62,
+        "exact_survivors": 24,
+        "haar_expectation": 26.264905953225327
+      },
+      {
+        "S": 64,
+        "exact_survivors": 23,
+        "haar_expectation": 24.462383242493207
+      },
+      {
+        "S": 66,
+        "exact_survivors": 22,
+        "haar_expectation": 21.747491457184694
+      },
+      {
+        "S": 68,
+        "exact_survivors": 20,
+        "haar_expectation": 20.219892316718173
+      },
+      {
+        "S": 70,
+        "exact_survivors": 16,
+        "haar_expectation": 17.229322676708392
+      },
+      {
+        "S": 72,
+        "exact_survivors": 14,
+        "haar_expectation": 16.135210927114326
+      },
+      {
+        "S": 74,
+        "exact_survivors": 12,
+        "haar_expectation": 14.457206315736919
+      },
+      {
+        "S": 76,
+        "exact_survivors": 11,
+        "haar_expectation": 13.497301863775593
+      },
+      {
+        "S": 78,
+        "exact_survivors": 7,
+        "haar_expectation": 11.5906368711302
+      },
+      {
+        "S": 80,
+        "exact_survivors": 4,
+        "haar_expectation": 10.885524169921833
+      },
+      {
+        "S": 82,
+        "exact_survivors": 2,
+        "haar_expectation": 9.797868518703046
+      },
+      {
+        "S": 84,
+        "exact_survivors": 1,
+        "haar_expectation": 9.171559018853195
+      },
+      {
+        "S": 86,
+        "exact_survivors": 1,
+        "haar_expectation": 7.918420691238204
+      },
+      {
+        "S": 88,
+        "exact_survivors": 1,
+        "haar_expectation": 7.452113271448126
+      },
+      {
+        "S": 90,
+        "exact_survivors": 1,
+        "haar_expectation": 6.730207077244481
+      },
+      {
+        "S": 92,
+        "exact_survivors": 1,
+        "haar_expectation": 5.676793549144224
+      },
+      {
+        "S": 94,
+        "exact_survivors": 1,
+        "haar_expectation": 5.314095721036133
+      },
+      {
+        "S": 96,
+        "exact_survivors": 1,
+        "haar_expectation": 5.040001559258948
+      },
+      {
+        "S": 98,
+        "exact_survivors": 1,
+        "haar_expectation": 4.592566863874652
+      },
+      {
+        "S": 100,
+        "exact_survivors": 1,
+        "haar_expectation": 3.910504998936149
+      },
+      {
+        "S": 102,
+        "exact_survivors": 1,
+        "haar_expectation": 3.6709744868786354
+      },
+      {
+        "S": 104,
+        "exact_survivors": 1,
+        "haar_expectation": 3.48852751344038
+      },
+      {
+        "S": 106,
+        "exact_survivors": 0,
+        "haar_expectation": 3.189060872833753
+      },
+      {
+        "S": 108,
+        "exact_survivors": 0,
+        "haar_expectation": 2.728700285408403
+      },
+      {
+        "S": 110,
+        "exact_survivors": 0,
+        "haar_expectation": 2.566012496049387
+      },
+      {
+        "S": 112,
+        "exact_survivors": 0,
+        "haar_expectation": 2.317345200187914
+      },
+      {
+        "S": 114,
+        "exact_survivors": 0,
+        "haar_expectation": 2.174881598470505
+      },
+      {
+        "S": 116,
+        "exact_survivors": 0,
+        "haar_expectation": 1.889915993512311
+      },
+      {
+        "S": 118,
+        "exact_survivors": 0,
+        "haar_expectation": 1.7836205865671009
+      },
+      {
+        "S": 120,
+        "exact_survivors": 0,
+        "haar_expectation": 1.6186554335338328
+      },
+      {
+        "S": 122,
+        "exact_survivors": 0,
+        "haar_expectation": 1.5228990601390828
+      },
+      {
+        "S": 124,
+        "exact_survivors": 0,
+        "haar_expectation": 1.3293110009279168
+      },
+      {
+        "S": 126,
+        "exact_survivors": 0,
+        "haar_expectation": 1.2565655249245007
+      },
+      {
+        "S": 128,
+        "exact_survivors": 0,
+        "haar_expectation": 1.1432427320605774
+      },
+      {
+        "S": 130,
+        "exact_survivors": 0,
+        "haar_expectation": 0.9759436714795192
+      },
+      {
+        "S": 132,
+        "exact_survivors": 0,
+        "haar_expectation": 0.9177398967094257
+      },
+      {
+        "S": 134,
+        "exact_survivors": 0,
+        "haar_expectation": 0.8734764248338361
+      },
+      {
+        "S": 136,
+        "exact_survivors": 0,
+        "haar_expectation": 0.8008257974576916
+      },
+      {
+        "S": 138,
+        "exact_survivors": 0,
+        "haar_expectation": 0.688941581526989
+      },
+      {
+        "S": 140,
+        "exact_survivors": 0,
+        "haar_expectation": 0.649290393946925
+      },
+      {
+        "S": 142,
+        "exact_survivors": 0,
+        "haar_expectation": 0.6189207592678592
+      },
+      {
+        "S": 144,
+        "exact_survivors": 0,
+        "haar_expectation": 0.5688329422651603
+      },
+      {
+        "S": 146,
+        "exact_survivors": 0,
+        "haar_expectation": 0.49113885697230975
+      },
+      {
+        "S": 148,
+        "exact_survivors": 0,
+        "haar_expectation": 0.46346161615511977
+      },
+      {
+        "S": 150,
+        "exact_survivors": 0,
+        "haar_expectation": 0.4209497719133651
+      },
+      {
+        "S": 152,
+        "exact_survivors": 0,
+        "haar_expectation": 0.39644603443249965
+      },
+      {
+        "S": 154,
+        "exact_survivors": 0,
+        "haar_expectation": 0.34706629080524665
+      },
+      {
+        "S": 156,
+        "exact_survivors": 0,
+        "haar_expectation": 0.3285211712186451
+      },
+      {
+        "S": 158,
+        "exact_survivors": 0,
+        "haar_expectation": 0.2996174966437027
+      },
+      {
+        "S": 160,
+        "exact_survivors": 0,
+        "haar_expectation": 0.28275087085750245
+      },
+      {
+        "S": 162,
+        "exact_survivors": 0,
+        "haar_expectation": 0.24842855958767265
+      },
+      {
+        "S": 164,
+        "exact_survivors": 0,
+        "haar_expectation": 0.23545342570504535
+      },
+      {
+        "S": 166,
+        "exact_survivors": 0,
+        "haar_expectation": 0.21516461663910122
+      },
+      {
+        "S": 168,
+        "exact_survivors": 0,
+        "haar_expectation": 0.20328286492741476
+      },
+      {
+        "S": 170,
+        "exact_survivors": 0,
+        "haar_expectation": 0.17901402303863942
+      },
+      {
+        "S": 172,
+        "exact_survivors": 0,
+        "haar_expectation": 0.16981168377858377
+      },
+      {
+        "S": 174,
+        "exact_survivors": 0,
+        "haar_expectation": 0.155397517942208
+      },
+      {
+        "S": 176,
+        "exact_survivors": 0,
+        "haar_expectation": 0.13390577131769055
+      },
+      {
+        "S": 178,
+        "exact_survivors": 0,
+        "haar_expectation": 0.12636432548551021
+      },
+      {
+        "S": 180,
+        "exact_survivors": 0,
+        "haar_expectation": 0.12059970319209935
+      },
+      {
+        "S": 182,
+        "exact_survivors": 0,
+        "haar_expectation": 0.11109662150420833
+      },
+      {
+        "S": 184,
+        "exact_survivors": 0,
+        "haar_expectation": 0.09634210486772311
+      },
+      {
+        "S": 186,
+        "exact_survivors": 0,
+        "haar_expectation": 0.09107553821252821
+      },
+      {
+        "S": 188,
+        "exact_survivors": 0,
+        "haar_expectation": 0.08702416675542031
+      },
+      {
+        "S": 190,
+        "exact_survivors": 0,
+        "haar_expectation": 0.080317194397147
+      },
+      {
+        "S": 192,
+        "exact_survivors": 0,
+        "haar_expectation": 0.06984009373310007
+      },
+      {
+        "S": 194,
+        "exact_survivors": 0,
+        "haar_expectation": 0.06608437362221352
+      },
+      {
+        "S": 196,
+        "exact_survivors": 0,
+        "haar_expectation": 0.060293541294986416
+      },
+      {
+        "S": 198,
+        "exact_survivors": 0,
+        "haar_expectation": 0.05693983433010724
+      },
+      {
+        "S": 200,
+        "exact_survivors": 0,
+        "haar_expectation": 0.050141981270347635
+      },
+      {
+        "S": 202,
+        "exact_survivors": 0,
+        "haar_expectation": 0.04757528907926139
+      },
+      {
+        "S": 204,
+        "exact_survivors": 0,
+        "haar_expectation": 0.043561545590831245
+      },
+      {
+        "S": 206,
+        "exact_survivors": 0,
+        "haar_expectation": 0.04120955043093068
+      },
+      {
+        "S": 208,
+        "exact_survivors": 0,
+        "haar_expectation": 0.03639861982867697
+      },
+      {
+        "S": 210,
+        "exact_survivors": 0,
+        "haar_expectation": 0.03457122803423824
+      },
+      {
+        "S": 212,
+        "exact_survivors": 0,
+        "haar_expectation": 0.031705228436471895
+      },
+      {
+        "S": 214,
+        "exact_survivors": 0,
+        "haar_expectation": 0.02742072142135426
+      },
+      {
+        "S": 216,
+        "exact_survivors": 0,
+        "haar_expectation": 0.025913460726155066
+      },
+      {
+        "S": 218,
+        "exact_survivors": 0,
+        "haar_expectation": 0.024759428457318204
+      },
+      {
+        "S": 220,
+        "exact_survivors": 0,
+        "haar_expectation": 0.02285418357725842
+      },
+      {
+        "S": 222,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0198875817296791
+      },
+      {
+        "S": 224,
+        "exact_survivors": 0,
+        "haar_expectation": 0.01882585109430863
+      },
+      {
+        "S": 226,
+        "exact_survivors": 0,
+        "haar_expectation": 0.018007735123226665
+      },
+      {
+        "S": 228,
+        "exact_survivors": 0,
+        "haar_expectation": 0.01665135647022336
+      },
+      {
+        "S": 230,
+        "exact_survivors": 0,
+        "haar_expectation": 0.014526497220721997
+      },
+      {
+        "S": 232,
+        "exact_survivors": 0,
+        "haar_expectation": 0.013762824431188397
+      },
+      {
+        "S": 234,
+        "exact_survivors": 0,
+        "haar_expectation": 0.012583432781382253
+      },
+      {
+        "S": 236,
+        "exact_survivors": 0,
+        "haar_expectation": 0.01189900584514901
+      },
+      {
+        "S": 238,
+        "exact_survivors": 0,
+        "haar_expectation": 0.010508149731824096
+      },
+      {
+        "S": 240,
+        "exact_survivors": 0,
+        "haar_expectation": 0.009981747925997582
+      },
+      {
+        "S": 242,
+        "exact_survivors": 0,
+        "haar_expectation": 0.009157326442930018
+      },
+      {
+        "S": 244,
+        "exact_survivors": 0,
+        "haar_expectation": 0.008673307629252716
+      },
+      {
+        "S": 246,
+        "exact_survivors": 0,
+        "haar_expectation": 0.007680892451372663
+      },
+      {
+        "S": 248,
+        "exact_survivors": 0,
+        "haar_expectation": 0.007303091168668205
+      },
+      {
+        "S": 250,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0067097248391997846
+      },
+      {
+        "S": 252,
+        "exact_survivors": 0,
+        "haar_expectation": 0.006360306867539447
+      },
+      {
+        "S": 254,
+        "exact_survivors": 0,
+        "haar_expectation": 0.005641673081968716
+      },
+      {
+        "S": 256,
+        "exact_survivors": 0,
+        "haar_expectation": 0.005367434648577926
+      },
+      {
+        "S": 258,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0049361422523438
+      },
+      {
+        "S": 260,
+        "exact_survivors": 0,
+        "haar_expectation": 0.004288209536201572
+      },
+      {
+        "S": 262,
+        "exact_survivors": 0,
+        "haar_expectation": 0.004059316012466555
+      },
+      {
+        "S": 264,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0038836299433492954
+      },
+      {
+        "S": 266,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0035929700411551136
+      },
+      {
+        "S": 268,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0031386228836103244
+      },
+      {
+        "S": 270,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0029754562785014893
+      },
+      {
+        "S": 272,
+        "exact_survivors": 0,
+        "haar_expectation": 0.002849466493374683
+      },
+      {
+        "S": 274,
+        "exact_survivors": 0,
+        "haar_expectation": 0.00264020859291488
+      },
+      {
+        "S": 276,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0023112844881344246
+      },
+      {
+        "S": 278,
+        "exact_survivors": 0,
+        "haar_expectation": 0.002192714535194086
+      },
+      {
+        "S": 280,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0020092620432006782
+      },
+      {
+        "S": 282,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0019025569957960343
+      },
+      {
+        "S": 284,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0016851048377918944
+      },
+      {
+        "S": 286,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0016025914217113254
+      },
+      {
+        "S": 288,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0014731527023453181
+      },
+      {
+        "S": 290,
+        "exact_survivors": 0,
+        "haar_expectation": 0.001397004101592623
+      },
+      {
+        "S": 292,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0012404748112458828
+      },
+      {
+        "S": 294,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0011807458596138907
+      },
+      {
+        "S": 296,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0010867976325250467
+      },
+      {
+        "S": 298,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0009455849641262895
+      },
+      {
+        "S": 300,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0008956653768346856
+      },
+      {
+        "S": 302,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0008573303698971473
+      },
+      {
+        "S": 304,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0007938767013373042
+      },
+      {
+        "S": 306,
+        "exact_survivors": 0,
+        "haar_expectation": 0.000694586430783836
+      },
+      {
+        "S": 308,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0006588929649802307
+      },
+      {
+        "S": 310,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0006313137666969226
+      },
+      {
+        "S": 312,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0005854794811522822
+      },
+      {
+        "S": 314,
+        "exact_survivors": 0,
+        "haar_expectation": 0.0005133481694779956
+      },
+      {
+        "S": 316,
+        "exact_survivors": 0,
+        "haar_expectation": 0.000487317276257211
+      },
+      {
+        "S": 318,
+        "exact_survivors": 0,
+        "haar_expectation": 0.000447013209279135
+      },
+      {
+        "S": 320,
+        "exact_survivors": 0,
+        "haar_expectation": 0.00042354894375002804
+      }
+    ]
+  },
+  "extinction_horizon_sweep_L4_to_18": [
+    {
+      "L": 4,
+      "N_L": 16,
+      "S_ext_exact_zero": 7,
+      "S_ext_over_L": 1.75
+    },
+    {
+      "L": 5,
+      "N_L": 32,
+      "S_ext_exact_zero": 59,
+      "S_ext_over_L": 11.8
+    },
+    {
+      "L": 6,
+      "N_L": 64,
+      "S_ext_exact_zero": 59,
+      "S_ext_over_L": 9.833
+    },
+    {
+      "L": 7,
+      "N_L": 128,
+      "S_ext_exact_zero": 59,
+      "S_ext_over_L": 8.429
+    },
+    {
+      "L": 8,
+      "N_L": 256,
+      "S_ext_exact_zero": 59,
+      "S_ext_over_L": 7.375
+    },
+    {
+      "L": 9,
+      "N_L": 512,
+      "S_ext_exact_zero": 59,
+      "S_ext_over_L": 6.556
+    },
+    {
+      "L": 10,
+      "N_L": 1024,
+      "S_ext_exact_zero": 81,
+      "S_ext_over_L": 8.1
+    },
+    {
+      "L": 11,
+      "N_L": 2048,
+      "S_ext_exact_zero": 81,
+      "S_ext_over_L": 7.364
+    },
+    {
+      "L": 12,
+      "N_L": 4096,
+      "S_ext_exact_zero": 81,
+      "S_ext_over_L": 6.75
+    },
+    {
+      "L": 13,
+      "N_L": 8192,
+      "S_ext_exact_zero": 81,
+      "S_ext_over_L": 6.231
+    },
+    {
+      "L": 14,
+      "N_L": 16384,
+      "S_ext_exact_zero": 105,
+      "S_ext_over_L": 7.5
+    },
+    {
+      "L": 15,
+      "N_L": 32768,
+      "S_ext_exact_zero": 105,
+      "S_ext_over_L": 7.0
+    },
+    {
+      "L": 16,
+      "N_L": 65536,
+      "S_ext_exact_zero": 135,
+      "S_ext_over_L": 8.438
+    },
+    {
+      "L": 17,
+      "N_L": 131072,
+      "S_ext_exact_zero": 135,
+      "S_ext_over_L": 7.941
+    },
+    {
+      "L": 18,
+      "N_L": 262144,
+      "S_ext_exact_zero": 135,
+      "S_ext_over_L": 7.5
+    }
+  ],
+  "bilinear_dirichlet_band_256modes": [
+    {
+      "S": 20,
+      "L": 10,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": 2.8843,
+      "log2_doubled_mps_rss": -0.7635,
+      "log2_signed_bilinear_abs": -0.3559,
+      "phase_cancellation_factor_over_triangle": 9.45
+    },
+    {
+      "S": 92,
+      "L": 46,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -2.0596,
+      "log2_doubled_mps_rss": -4.9124,
+      "log2_signed_bilinear_abs": -4.8278,
+      "phase_cancellation_factor_over_triangle": 6.81
+    },
+    {
+      "S": 100,
+      "L": 50,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -2.7983,
+      "log2_doubled_mps_rss": -5.9959,
+      "log2_signed_bilinear_abs": -7.1057,
+      "phase_cancellation_factor_over_triangle": 19.8
+    },
+    {
+      "S": 108,
+      "L": 54,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -2.754,
+      "log2_doubled_mps_rss": -5.6221,
+      "log2_signed_bilinear_abs": -5.9081,
+      "phase_cancellation_factor_over_triangle": 8.9
+    },
+    {
+      "S": 116,
+      "L": 58,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -3.7056,
+      "log2_doubled_mps_rss": -6.501,
+      "log2_signed_bilinear_abs": -6.9332,
+      "phase_cancellation_factor_over_triangle": 9.37
+    },
+    {
+      "S": 124,
+      "L": 62,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -3.9555,
+      "log2_doubled_mps_rss": -6.4173,
+      "log2_signed_bilinear_abs": -8.5613,
+      "phase_cancellation_factor_over_triangle": 24.35
+    },
+    {
+      "S": 132,
+      "L": 66,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -3.9386,
+      "log2_doubled_mps_rss": -5.918,
+      "log2_signed_bilinear_abs": -8.0975,
+      "phase_cancellation_factor_over_triangle": 17.86
+    },
+    {
+      "S": 140,
+      "L": 70,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -5.3172,
+      "log2_doubled_mps_rss": -8.1745,
+      "log2_signed_bilinear_abs": -9.5631,
+      "phase_cancellation_factor_over_triangle": 18.97
+    },
+    {
+      "S": 148,
+      "L": 74,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -6.2462,
+      "log2_doubled_mps_rss": -9.3301,
+      "log2_signed_bilinear_abs": -10.933,
+      "phase_cancellation_factor_over_triangle": 25.76
+    },
+    {
+      "S": 156,
+      "L": 78,
+      "num_odd_modes": 256,
+      "log2_triangle_sum": -5.5121,
+      "log2_doubled_mps_rss": -7.7093,
+      "log2_signed_bilinear_abs": -6.8305,
+      "phase_cancellation_factor_over_triangle": 2.49
+    }
+  ],
+  "dashboard_png": "figures/Collatz_Bilinear_Martingale_Extinction.png"
+}

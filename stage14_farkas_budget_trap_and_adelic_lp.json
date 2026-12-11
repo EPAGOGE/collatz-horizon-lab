@@ -1,0 +1,55 @@
+{
+  "elapsed_s": 0.245,
+  "farkas_whack_a_mole_proof": {
+    "modulus_2_pow_k": 32,
+    "num_profiles_edges_excluding_minus1": 79,
+    "exact_farkas_minimax_drift_bits_per_step": 0.384963,
+    "farkas_dual_blocking_ghost_cycle": [
+      {
+        "from_mod32": 7,
+        "to_mod32": 27,
+        "v": 1,
+        "raw_drift": 0.585,
+        "dual_weight": 0.2
+      },
+      {
+        "from_mod32": 9,
+        "to_mod32": 31,
+        "v": 2,
+        "raw_drift": -0.415,
+        "dual_weight": 0.2
+      },
+      {
+        "from_mod32": 15,
+        "to_mod32": 7,
+        "v": 1,
+        "raw_drift": 0.585,
+        "dual_weight": 0.2
+      },
+      {
+        "from_mod32": 27,
+        "to_mod32": 9,
+        "v": 1,
+        "raw_drift": 0.585,
+        "dual_weight": 0.2
+      },
+      {
+        "from_mod32": 31,
+        "to_mod32": 15,
+        "v": 1,
+        "raw_drift": 0.585,
+        "dual_weight": 0.2
+      }
+    ],
+    "conserved_kirchhoff_loop_sum_bits": 1.924813,
+    "if_other_profiles_forced_to_minus_0p05_single_remaining_profile_must_exceed": 2.124813
+  },
+  "adelic_vs_2adic_lp_audit": {
+    "tested_odd_integers_range": "[2049, 16383] (7,168 odd integers incl. 10,087)",
+    "window_M_compressed_steps": 20,
+    "worst_ungauged_drift_bits_per_step": 0.42648,
+    "worst_pure_2adic_mod64_lp_drift": 0.34723,
+    "worst_adelic_2adic_plus_base3_carry_lp_drift": 0.14288,
+    "adelic_improvement_over_pure_2adic_bits_per_step": 0.20434
+  }
+}

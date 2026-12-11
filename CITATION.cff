@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you reference these theorems, algorithms, or verification certificates, please cite this monograph."
+title: "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem"
+version: "9.0.0"
+date-released: "2026-12-11"
+authors:
+  - family-names: "Hill"
+    given-names: "Justin T."
+    affiliation: "EPAGOGE Research"
+    email: "justin@epagoge.io"
+repository-code: "https://github.com/EPAGOGE/collatz-horizon-lab"
+keywords:
+  - Collatz problem
+  - 2-adic dynamical systems
+  - Matrix Product States
+  - Shtuka coboundary gauge
+  - cross-radix spectral complementarity
+  - formal verification
+  - Rust

@@ -1,0 +1,180 @@
+{
+  "elapsed_s": 3.256,
+  "rust_proved_max_L": 44,
+  "rust_proved_limit": 17592186044416,
+  "latest_shell_champions": [
+    {
+      "L": 37,
+      "horizon_25L": 925,
+      "shell_max_glide": 535,
+      "shell_champion": 83987887551,
+      "max_glide_below_2pow_L": 547,
+      "champion": 12235060455,
+      "exact_E_base_25L": 6.0580855987e-07
+    },
+    {
+      "L": 38,
+      "horizon_25L": 950,
+      "shell_max_glide": 520,
+      "shell_champion": 149311800091,
+      "max_glide_below_2pow_L": 547,
+      "champion": 12235060455,
+      "exact_E_base_25L": 4.7751669538e-07
+    },
+    {
+      "L": 39,
+      "horizon_25L": 975,
+      "shell_max_glide": 514,
+      "shell_champion": 377945493983,
+      "max_glide_below_2pow_L": 547,
+      "champion": 12235060455,
+      "exact_E_base_25L": 3.7567869113e-07
+    },
+    {
+      "L": 40,
+      "horizon_25L": 1000,
+      "shell_max_glide": 550,
+      "shell_champion": 898696369947,
+      "max_glide_below_2pow_L": 550,
+      "champion": 898696369947,
+      "exact_E_base_25L": 3.1907011626e-07
+    },
+    {
+      "L": 41,
+      "horizon_25L": 1025,
+      "shell_max_glide": 606,
+      "shell_champion": 2081751768559,
+      "max_glide_below_2pow_L": 606,
+      "champion": 2081751768559,
+      "exact_E_base_25L": 2.5371012769e-07
+    },
+    {
+      "L": 42,
+      "horizon_25L": 1050,
+      "shell_max_glide": 604,
+      "shell_champion": 3122627652839,
+      "max_glide_below_2pow_L": 606,
+      "champion": 2081751768559,
+      "exact_E_base_25L": 2.0789899828e-07
+    },
+    {
+      "L": 43,
+      "horizon_25L": 1075,
+      "shell_max_glide": 592,
+      "shell_champion": 7232421807387,
+      "max_glide_below_2pow_L": 606,
+      "champion": 2081751768559,
+      "exact_E_base_25L": 1.6607815848e-07
+    },
+    {
+      "L": 44,
+      "horizon_25L": 1100,
+      "shell_max_glide": 688,
+      "shell_champion": 13179928405231,
+      "max_glide_below_2pow_L": 688,
+      "champion": 13179928405231,
+      "exact_E_base_25L": 1.3030340196e-07
+    }
+  ],
+  "doob_high_valuation_annihilation_summary": {
+    "25": {
+      "S": 1125,
+      "B_L_minus_1": 83401400116,
+      "M_cut_lt_quarter": 77,
+      "shells_killed": 33,
+      "cum_at_M_cut": 0.24228921523504687,
+      "val_at_M_eq_L": 4.882011820202396e-05
+    },
+    "40": {
+      "S": 1800,
+      "B_L_minus_1": 83401400116,
+      "M_cut_lt_quarter": 200,
+      "shells_killed": 156,
+      "cum_at_M_cut": 0.24476485545149806,
+      "val_at_M_eq_L": 2.0424842973550366e-15
+    },
+    "60": {
+      "S": 2700,
+      "B_L_minus_1": 83401400116,
+      "M_cut_lt_quarter": 378,
+      "shells_killed": 334,
+      "cum_at_M_cut": 0.22526050516470653,
+      "val_at_M_eq_L": 3.5701856559244867e-29
+    },
+    "100": {
+      "S": 4500,
+      "B_L_minus_1": 83401400116,
+      "M_cut_lt_quarter": 760,
+      "shells_killed": 716,
+      "cum_at_M_cut": 0.23504290865235838,
+      "val_at_M_eq_L": 1.3508872440352934e-56
+    }
+  },
+  "double_exponential_smax_sample": [
+    {
+      "L": 45,
+      "S_max": 301993,
+      "shells_killed_unconditionally": 45254,
+      "log10_E_shell_ub": -4536.65,
+      "log10_Var_H_ub": -4524.46,
+      "log10_High_Val_Sum_ub": -951.6,
+      "min_Smax_carry_charge": 1.827377
+    },
+    {
+      "L": 90,
+      "S_max": 301993,
+      "shells_killed_unconditionally": 45209,
+      "log10_E_shell_ub": -4523.1,
+      "log10_Var_H_ub": -4498.05,
+      "log10_High_Val_Sum_ub": -938.74,
+      "min_Smax_carry_charge": 1.827001
+    },
+    {
+      "L": 180,
+      "S_max": 301993,
+      "shells_killed_unconditionally": 45119,
+      "log10_E_shell_ub": -4496.01,
+      "log10_Var_H_ub": -4445.22,
+      "log10_High_Val_Sum_ub": -913.0,
+      "min_Smax_carry_charge": 1.826248
+    },
+    {
+      "L": 270,
+      "S_max": 323610,
+      "shells_killed_unconditionally": 48272,
+      "log10_E_shell_ub": -4794.57,
+      "log10_Var_H_ub": -4718.05,
+      "log10_High_Val_Sum_ub": -956.53,
+      "min_Smax_carry_charge": 1.825649
+    },
+    {
+      "L": 310,
+      "S_max": 2249388,
+      "shells_killed_unconditionally": 337099,
+      "log10_E_shell_ub": -33794.16,
+      "log10_Var_H_ub": -33706.2,
+      "log10_High_Val_Sum_ub": -7117.99,
+      "min_Smax_carry_charge": 1.827437
+    },
+    {
+      "L": 350,
+      "S_max": 15635306,
+      "shells_killed_unconditionally": 2344946,
+      "log10_E_shell_ub": -235439.47,
+      "log10_Var_H_ub": -235340.06,
+      "log10_High_Val_Sum_ub": -50018.8,
+      "min_Smax_carry_charge": 1.827732
+    },
+    {
+      "L": 390,
+      "S_max": 108679680,
+      "shells_killed_unconditionally": 16301563,
+      "log10_E_shell_ub": -1637130.44,
+      "log10_Var_H_ub": -1637019.6,
+      "log10_High_Val_Sum_ub": -348291.78,
+      "min_Smax_carry_charge": 1.82778
+    }
+  ],
+  "cramer_rate_at_0p326_bits_per_trit": 0.02961,
+  "figure_artifact_path": "figures/Collatz_Stage23_17Trillion_and_Exponential_Horizon_Annihilation.png"
+}

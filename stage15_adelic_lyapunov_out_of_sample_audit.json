@@ -1,0 +1,176 @@
+{
+  "elapsed_s": 6.778,
+  "horizon_results": [
+    {
+      "M_steps": 16,
+      "train_worst": {
+        "ungauged": 0.48591,
+        "pure_2adic_64feat": 0.38687,
+        "bounded_adelic_64feat": 0.24975,
+        "coercive_adelic_68feat": 0.23897
+      },
+      "out_of_sample_32k_unseen_worst": {
+        "ungauged": 0.58496,
+        "pure_2adic_64feat": 0.58496,
+        "bounded_adelic_64feat": 0.53098,
+        "coercive_adelic_68feat": 0.61006,
+        "coercive_positive_violations_out_of_32768": 2482
+      },
+      "adversarial_30bit_ghost_monsters_worst": {
+        "ungauged": 0.58496,
+        "pure_2adic_64feat": 0.58496,
+        "bounded_adelic_64feat": 0.41564,
+        "coercive_adelic_68feat": -0.04931
+      },
+      "all_time_glide_champions_up_to_2pow34_worst": {
+        "ungauged": 0.4859,
+        "pure_2adic_64feat": 0.4859,
+        "bounded_adelic_64feat": 0.24817,
+        "coercive_adelic_68feat": 0.35108
+      },
+      "coercive_ghost_weights": [
+        0.47159,
+        0.25,
+        0.2,
+        -0.15
+      ]
+    },
+    {
+      "M_steps": 24,
+      "train_worst": {
+        "ungauged": 0.38685,
+        "pure_2adic_64feat": 0.26874,
+        "bounded_adelic_64feat": 0.18967,
+        "coercive_adelic_68feat": 0.13427
+      },
+      "out_of_sample_32k_unseen_worst": {
+        "ungauged": 0.45288,
+        "pure_2adic_64feat": 0.47705,
+        "bounded_adelic_64feat": 0.43762,
+        "coercive_adelic_68feat": 0.33942,
+        "coercive_positive_violations_out_of_32768": 1524
+      },
+      "adversarial_30bit_ghost_monsters_worst": {
+        "ungauged": 0.58496,
+        "pure_2adic_64feat": 0.58496,
+        "bounded_adelic_64feat": 0.50265,
+        "coercive_adelic_68feat": 0.21873
+      },
+      "all_time_glide_champions_up_to_2pow34_worst": {
+        "ungauged": 0.45288,
+        "pure_2adic_64feat": 0.45288,
+        "bounded_adelic_64feat": 0.16344,
+        "coercive_adelic_68feat": 0.21045
+      },
+      "coercive_ghost_weights": [
+        0.27311,
+        0.25,
+        0.2,
+        -0.15
+      ]
+    },
+    {
+      "M_steps": 32,
+      "train_worst": {
+        "ungauged": 0.2878,
+        "pure_2adic_64feat": 0.19804,
+        "bounded_adelic_64feat": 0.14103,
+        "coercive_adelic_68feat": 0.10792
+      },
+      "out_of_sample_32k_unseen_worst": {
+        "ungauged": 0.43637,
+        "pure_2adic_64feat": 0.43637,
+        "bounded_adelic_64feat": 0.30535,
+        "coercive_adelic_68feat": 0.39665,
+        "coercive_positive_violations_out_of_32768": 743
+      },
+      "adversarial_30bit_ghost_monsters_worst": {
+        "ungauged": 0.4859,
+        "pure_2adic_64feat": 0.42266,
+        "bounded_adelic_64feat": 0.29399,
+        "coercive_adelic_68feat": -0.05638
+      },
+      "all_time_glide_champions_up_to_2pow34_worst": {
+        "ungauged": 0.28778,
+        "pure_2adic_64feat": 0.30168,
+        "bounded_adelic_64feat": 0.24857,
+        "coercive_adelic_68feat": 0.25558
+      },
+      "coercive_ghost_weights": [
+        0.6,
+        0.25,
+        0.2,
+        -0.15
+      ]
+    },
+    {
+      "M_steps": 48,
+      "train_worst": {
+        "ungauged": 0.18874,
+        "pure_2adic_64feat": 0.11278,
+        "bounded_adelic_64feat": 0.06846,
+        "coercive_adelic_68feat": 0.04486
+      },
+      "out_of_sample_32k_unseen_worst": {
+        "ungauged": 0.22174,
+        "pure_2adic_64feat": 0.26251,
+        "bounded_adelic_64feat": 0.24591,
+        "coercive_adelic_68feat": 0.19888,
+        "coercive_positive_violations_out_of_32768": 401
+      },
+      "adversarial_30bit_ghost_monsters_worst": {
+        "ungauged": 0.25476,
+        "pure_2adic_64feat": 0.23969,
+        "bounded_adelic_64feat": 0.15051,
+        "coercive_adelic_68feat": -0.00951
+      },
+      "all_time_glide_champions_up_to_2pow34_worst": {
+        "ungauged": 0.25476,
+        "pure_2adic_64feat": 0.2425,
+        "bounded_adelic_64feat": 0.18111,
+        "coercive_adelic_68feat": 0.15881
+      },
+      "coercive_ghost_weights": [
+        0.6,
+        0.25,
+        0.2,
+        -0.15
+      ]
+    },
+    {
+      "M_steps": 64,
+      "train_worst": {
+        "ungauged": 0.11444,
+        "pure_2adic_64feat": 0.07014,
+        "bounded_adelic_64feat": 0.01957,
+        "coercive_adelic_68feat": 0.01069
+      },
+      "out_of_sample_32k_unseen_worst": {
+        "ungauged": 0.16396,
+        "pure_2adic_64feat": 0.24208,
+        "bounded_adelic_64feat": 0.17873,
+        "coercive_adelic_68feat": 0.16153,
+        "coercive_positive_violations_out_of_32768": 234
+      },
+      "adversarial_30bit_ghost_monsters_worst": {
+        "ungauged": 0.13919,
+        "pure_2adic_64feat": 0.13919,
+        "bounded_adelic_64feat": 0.07478,
+        "coercive_adelic_68feat": -0.01643
+      },
+      "all_time_glide_champions_up_to_2pow34_worst": {
+        "ungauged": 0.18872,
+        "pure_2adic_64feat": 0.16396,
+        "bounded_adelic_64feat": 0.1208,
+        "coercive_adelic_68feat": 0.1357
+      },
+      "coercive_ghost_weights": [
+        0.6,
+        0.25,
+        0.2,
+        -0.15
+      ]
+    }
+  ],
+  "figure_artifact_path": "figures/Collatz_Adelic_Lyapunov_OutOfSample_Audit.png"
+}

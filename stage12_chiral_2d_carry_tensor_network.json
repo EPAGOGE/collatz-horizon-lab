@@ -1,0 +1,94 @@
+{
+  "elapsed_s": 2.09,
+  "exact_2d_identities": {
+    "tested_integers": 1023,
+    "L_test": 10,
+    "S_test": 28,
+    "exact_phi_equals_Tbit_for_all_k_ge_L": true,
+    "exact_live_wire_thickness_equals_base3_trit_length": true,
+    "global_mixed_radix_box_bound_verified": true
+  },
+  "horizontal_front_transfer_operators": [
+    {
+      "window_wires_w": 2,
+      "num_front_states": 6,
+      "exact_bulk_carry_fixed_point": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "stationary_v_front_wires_per_col": 0.66666667,
+      "theoretical_log3_2": 0.63092975,
+      "abs_diff_v_front_minus_log3_2": 0.03573691,
+      "front_markov_subleading_eig": 0.57735,
+      "ghost_111_v_front_wires_per_col": 0.0
+    },
+    {
+      "window_wires_w": 3,
+      "num_front_states": 18,
+      "exact_bulk_carry_fixed_point": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "stationary_v_front_wires_per_col": 0.63366337,
+      "theoretical_log3_2": 0.63092975,
+      "abs_diff_v_front_minus_log3_2": 0.00273361,
+      "front_markov_subleading_eig": 0.953763,
+      "ghost_111_v_front_wires_per_col": 0.0
+    },
+    {
+      "window_wires_w": 4,
+      "num_front_states": 54,
+      "exact_bulk_carry_fixed_point": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "stationary_v_front_wires_per_col": 0.63131329,
+      "theoretical_log3_2": 0.63092975,
+      "abs_diff_v_front_minus_log3_2": 0.00038354,
+      "front_markov_subleading_eig": 0.995105,
+      "ghost_111_v_front_wires_per_col": 0.0
+    },
+    {
+      "window_wires_w": 5,
+      "num_front_states": 162,
+      "exact_bulk_carry_fixed_point": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "stationary_v_front_wires_per_col": 0.63096414,
+      "theoretical_log3_2": 0.63092975,
+      "abs_diff_v_front_minus_log3_2": 3.439e-05,
+      "front_markov_subleading_eig": 0.999518,
+      "ghost_111_v_front_wires_per_col": 0.0
+    },
+    {
+      "window_wires_w": 6,
+      "num_front_states": 486,
+      "exact_bulk_carry_fixed_point": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "stationary_v_front_wires_per_col": 0.63093384,
+      "theoretical_log3_2": 0.63092975,
+      "abs_diff_v_front_minus_log3_2": 4.09e-06,
+      "front_markov_subleading_eig": 0.999944,
+      "ghost_111_v_front_wires_per_col": 0.0
+    }
+  ],
+  "empirical_spacewise_audit": {
+    "L": 11,
+    "S": 30,
+    "spacewise_carry_svd_top2_energy": 0.47512,
+    "mean_inflight_v_front_29bit": 0.636776,
+    "conditioned_climbing_count": 161,
+    "conditioned_climbing_mean_v_create": 0.671904,
+    "conditioned_climbing_mean_v_front": 0.636829,
+    "conditioned_net_live_strip_growth": 0.035075
+  },
+  "figure_artifact_path": "figures/Collatz_2D_Chiral_Carry_Extinction_Front.png"
+}
