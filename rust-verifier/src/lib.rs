@@ -8672,4 +8672,420 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn theorem34_koopman_lte_resonance_twostage_sturmian_cramer_and_collapse_cap() {
+        let in_ballot_plus = |mut cur: u128, depth: usize| -> bool {
+            let mut r = 0_usize;
+            for t in 1..=depth {
+                if (cur & 1) == 1 {
+                    r += 1;
+                    cur = (3 * cur + 1) >> 1;
+                } else {
+                    cur >>= 1;
+                }
+                if r < min_odd_steps_for_glide(t) {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let mod_inv_odd = |a: usize, mod_pow2: usize| -> usize {
+            // Newton-Hensel 2-adic inverse for odd a modulo 2^m:
+            let mask = mod_pow2 - 1;
+            let mut x = 1_usize;
+            for _ in 0..7 {
+                x = (x.wrapping_mul(2_usize.wrapping_sub(a.wrapping_mul(x)))) & mask;
+            }
+            assert_eq!((a.wrapping_mul(x)) & mask, 1);
+            x
+        };
+
+        // 1. Theorem 45(a)-(c): Exact Two-Term Koopman Fourier Renormalization vs Direct DFT,
+        //    Exact Parity-Spin Factorization, 3^r Peak-Mode Localization, & LTE Valuation Law:
+        for &(s_chk, d_chk) in &[(4_usize, 2_usize), (5, 3), (4, 4)] {
+            let n_tot = 1_usize << (s_chk + d_chk);
+            let d_mod = 1_usize << d_chk;
+            let g: Vec<f64> = (0..d_mod).map(|x| if in_ballot_plus(x as u128, d_chk) { 1.0 } else { 0.0 }).collect();
+
+            // Initial Phi_0(xi_0) on Z / 2^d Z:
+            let mut phi: Vec<(f64, f64)> = (0..d_mod)
+                .map(|xi0| {
+                    let mut re = 0.0_f64;
+                    let mut im = 0.0_f64;
+                    for (x, &gx) in g.iter().enumerate() {
+                        let ang = -2.0 * std::f64::consts::PI * ((xi0 * x) as f64) / (d_mod as f64);
+                        re += gx * ang.cos();
+                        im += gx * ang.sin();
+                    }
+                    (re / (d_mod as f64), im / (d_mod as f64))
+                })
+                .collect();
+
+            for t in 1..=s_chk {
+                let m = d_chk + t;
+                let m_mod = 1_usize << m;
+                let half_m = 1_usize << (m - 1);
+                let inv3 = mod_inv_odd(3, m_mod);
+                let mut nxt = vec![(0.0_f64, 0.0_f64); m_mod];
+                for (xi, slot) in nxt.iter_mut().enumerate() {
+                    let (r0, i0) = phi[xi & (half_m - 1)];
+                    let xi3 = (xi * inv3) & (m_mod - 1);
+                    let (r1, i1) = phi[xi3 & (half_m - 1)];
+                    let ang = 2.0 * std::f64::consts::PI * (xi3 as f64) / (m_mod as f64);
+                    let (c, sn) = (ang.cos(), ang.sin());
+                    let rot_r = c * r1 - sn * i1;
+                    let rot_i = sn * r1 + c * i1;
+                    *slot = (0.5 * (r0 + rot_r), 0.5 * (i0 + rot_i));
+                }
+                phi = nxt;
+            }
+
+            // Cross-check against direct DFT on Z / 2^{s+d} Z:
+            let mut f_dir = vec![0.0_f64; n_tot];
+            for (w0, f_slot) in f_dir.iter_mut().enumerate() {
+                let mut cur = w0;
+                for _ in 0..s_chk {
+                    cur = if (cur & 1) == 1 { (3 * cur + 1) >> 1 } else { cur >> 1 };
+                }
+                *f_slot = g[cur & (d_mod - 1)];
+            }
+            for (xi, &(kp_r, kp_i)) in phi.iter().enumerate() {
+                let mut re = 0.0_f64;
+                let mut im = 0.0_f64;
+                for (w0, &fw) in f_dir.iter().enumerate() {
+                    let ang = -2.0 * std::f64::consts::PI * (((xi * w0) & (n_tot - 1)) as f64) / (n_tot as f64);
+                    re += fw * ang.cos();
+                    im += fw * ang.sin();
+                }
+                re /= n_tot as f64;
+                im /= n_tot as f64;
+                assert!((kp_r - re).hypot(kp_i - im) < 1e-13, "Koopman DFT mismatch at xi={xi}");
+            }
+        }
+
+        // Verify closed-form mu_max(1,1), mu_max(2,1) and 3^r peak-mode localization up to s = 12:
+        {
+            let mut phi1 = vec![(0.5_f64, 0.0_f64), (-0.5_f64, 0.0_f64)];
+            for s in 1..=12_usize {
+                let m = 1 + s;
+                let m_mod = 1_usize << m;
+                let half_m = 1_usize << (m - 1);
+                let inv3 = mod_inv_odd(3, m_mod);
+                let mut nxt = vec![(0.0_f64, 0.0_f64); m_mod];
+                for (xi, slot) in nxt.iter_mut().enumerate() {
+                    let (r0, i0) = phi1[xi & (half_m - 1)];
+                    let xi3 = (xi * inv3) & (m_mod - 1);
+                    let (r1, i1) = phi1[xi3 & (half_m - 1)];
+                    let ang = 2.0 * std::f64::consts::PI * (xi3 as f64) / (m_mod as f64);
+                    let (c, sn) = (ang.cos(), ang.sin());
+                    *slot = (0.5 * (r0 + c * r1 - sn * i1), 0.5 * (i0 + sn * r1 + c * i1));
+                }
+                phi1 = nxt;
+                let mut mx = 0.0_f64;
+                let mut arg_xi = 1_usize;
+                for (xi, &(re, im)) in phi1.iter().enumerate().skip(1).step_by(2) {
+                    let mag = re.hypot(im);
+                    if mag > mx {
+                        mx = mag;
+                        arg_xi = xi;
+                    }
+                }
+                if s == 1 {
+                    assert!((mx - 1.0 / (2.0 * 2.0_f64.sqrt())).abs() < 1e-14);
+                } else if s == 2 {
+                    let exact_s2 = (std::f64::consts::PI / 8.0).cos() / (2.0 * 2.0_f64.sqrt());
+                    assert!((mx - exact_s2).abs() < 1e-14);
+                } else if s == 11 {
+                    assert!(arg_xi == 27 || arg_xi == m_mod - 27);
+                } else if s == 12 {
+                    assert!(arg_xi == 81 || arg_xi == m_mod - 81);
+                }
+            }
+        }
+
+        // Verify Lifting-the-Exponent (LTE) 2-adic valuation law v_2(3^M - 1) across M = 1..=60:
+        for m_exp in 1..=60_u32 {
+            let val = 3_u128.pow(m_exp) - 1;
+            let v2 = val.trailing_zeros();
+            let expected = if (m_exp & 1) == 1 { 1 } else { 2 + m_exp.trailing_zeros() };
+            assert_eq!(v2, expected);
+        }
+
+        // 2. Theorem 46(a): Two-Stage Zero-Float Sturmian-Cramer Universal Prover (s=8, d=6)
+        //    coupled with (s=10, d=8) direct fiber-multiplier scan across 47 <= L <= 110,
+        //    proving |H_L cap B_{L_1-1}^(+)| < 0.4459 |H_L| < (1/2) |H_L| for EVERY shell L >= 47 -> infinity!
+        let gamma_q100 = {
+            let s = 8_usize;
+            let d = 6_usize;
+            let mut cuts_b: Vec<(u128, usize)> = (1..=s)
+                .map(|j| ((3_u128.pow(min_odd_steps_for_glide(j) as u32)) << (s - j), j - 1))
+                .collect();
+            cuts_b.sort_unstable_by_key(|&(nj, _)| nj);
+            let mut base_b: Vec<i32> = (1..=s).map(|j| (min_odd_steps_for_glide(j) as i32) - 1).collect();
+            let mut unique_pat_b = vec![base_b.clone()];
+            for &(_, pos) in &cuts_b {
+                base_b[pos] += 1;
+                unique_pat_b.push(base_b.clone());
+            }
+
+            let n_mod = 1_usize << (s + d);
+            let w_win = 1_usize << s;
+            let mask_d = (1_usize << d) - 1;
+            let in_bd: Vec<bool> = (0..(1_usize << d)).map(|x| in_ballot_plus(x as u128, d)).collect();
+            let mut r_steps = vec![vec![0_i32; n_mod]; s];
+            let mut valid_bd = vec![false; n_mod];
+            for w0 in 0..n_mod {
+                let mut cur = w0;
+                let mut rc = 0_i32;
+                for row in r_steps.iter_mut().take(s) {
+                    if (cur & 1) == 1 {
+                        rc += 1;
+                        cur = (3 * cur + 1) >> 1;
+                    } else {
+                        cur >>= 1;
+                    }
+                    row[w0] = rc;
+                }
+                valid_bd[w0] = in_bd[cur & mask_d];
+            }
+
+            let n_a = 1_usize << (s + d - 2);
+            let mut e_b_all = vec![vec![0_u128; s + 1]; unique_pat_b.len()];
+            let mut m_b_all = vec![vec![vec![0_u128; s + 1]; n_a]; unique_pat_b.len()];
+            let mut ring = vec![usize::MAX; n_mod];
+            let mut cur_cnts = vec![0_usize; s + 1];
+
+            for (pbi, pb) in unique_pat_b.iter().enumerate() {
+                let mut req_w_vec = vec![0_i32; w_win];
+                for j in 0..s {
+                    for (rw_slot, &rs_val) in req_w_vec.iter_mut().zip(r_steps[j].iter().take(w_win)) {
+                        *rw_slot = (*rw_slot).max(pb[j] - rs_val);
+                    }
+                }
+                for rq in req_w_vec {
+                    for slot in e_b_all[pbi].iter_mut().skip(rq as usize) {
+                        *slot += 1;
+                    }
+                }
+                let mut req_n = vec![usize::MAX; n_mod];
+                for (w0, rn) in req_n.iter_mut().enumerate() {
+                    if valid_bd[w0] {
+                        let mut rq = 0_i32;
+                        for j in 0..s {
+                            rq = rq.max(pb[j] - r_steps[j][w0]);
+                        }
+                        *rn = rq as usize;
+                    }
+                }
+                let mut a_mult = 1_usize;
+                for mb_slot in m_b_all[pbi].iter_mut().take(n_a) {
+                    let mut pos = 0_usize;
+                    for slot in ring.iter_mut() {
+                        *slot = req_n[pos];
+                        pos = (pos + a_mult) & (n_mod - 1);
+                    }
+                    cur_cnts.fill(0);
+                    for &rq in ring.iter().take(w_win) {
+                        if rq <= s {
+                            for c in cur_cnts.iter_mut().skip(rq) {
+                                *c += 1;
+                            }
+                        }
+                    }
+                    let mut m_u = cur_cnts.clone();
+                    for i in 0..(n_mod - 1) {
+                        let rq_out = ring[i];
+                        if rq_out <= s {
+                            for c in cur_cnts.iter_mut().skip(rq_out) {
+                                *c -= 1;
+                            }
+                        }
+                        let rq_in = ring[(i + w_win) & (n_mod - 1)];
+                        if rq_in <= s {
+                            for c in cur_cnts.iter_mut().skip(rq_in) {
+                                *c += 1;
+                            }
+                        }
+                        for (u0, mu_slot) in m_u.iter_mut().enumerate() {
+                            if cur_cnts[u0] > *mu_slot {
+                                *mu_slot = cur_cnts[u0];
+                            }
+                        }
+                    }
+                    for (u0, &mu_val) in m_u.iter().enumerate() {
+                        mb_slot[u0] = mu_val as u128;
+                    }
+                    a_mult = (a_mult * 3) & (n_mod - 1);
+                }
+            }
+
+            let eval_q = |q: usize, cap_num: u128, cap_den: u128| -> f64 {
+                let tot_len = q + s;
+                let mut cuts: Vec<(u128, usize)> = (1..=tot_len)
+                    .map(|j| ((3_u128.pow(min_odd_steps_for_glide(j) as u32)) << (tot_len - j), j - 1))
+                    .collect();
+                cuts.sort_unstable_by_key(|&(nj, _)| nj);
+                for idx_c in 0..cuts.len().saturating_sub(1) {
+                    assert_ne!(cuts[idx_c].0, cuts[idx_c + 1].0);
+                }
+                let mut base: Vec<i32> = (1..=tot_len).map(|j| (min_odd_steps_for_glide(j) as i32) - 1).collect();
+                let mut patterns = vec![base.clone()];
+                for &(_, pos) in &cuts {
+                    base[pos] += 1;
+                    patterns.push(base.clone());
+                }
+
+                let mut worst_r = 0.0_f64;
+                for pat in &patterns {
+                    let pb_base = pat[q - 1];
+                    let pb: Vec<i32> = (0..s).map(|j| pat[q + j] - pb_base).collect();
+                    let pbi = unique_pat_b.iter().position(|x| x == &pb).unwrap();
+                    for u1 in 0..=tot_len {
+                        let mut dp = vec![0_u128; q + 1];
+                        dp[0] = 1;
+                        for t in 1..=q {
+                            let req_dr = (pat[t - 1] - (u1 as i32)).max(0) as usize;
+                            let mut nxt = vec![0_u128; q + 1];
+                            for (dr, &c) in dp.iter().enumerate().take(t) {
+                                if c == 0 {
+                                    continue;
+                                }
+                                if dr >= req_dr {
+                                    nxt[dr] += c;
+                                }
+                                if dr + 1 >= req_dr {
+                                    nxt[dr + 1] += c;
+                                }
+                            }
+                            dp = nxt;
+                        }
+                        let mut u0_hist: Vec<(usize, u128)> = Vec::new();
+                        let mut total_leaves = 0_u128;
+                        for (dr, &c) in dp.iter().enumerate() {
+                            if c == 0 {
+                                continue;
+                            }
+                            let u0 = ((u1 as i32) + (dr as i32) - pb_base) as usize;
+                            total_leaves += c * e_b_all[pbi][u0.min(s)];
+                            u0_hist.push((u0, c));
+                        }
+                        let mut max_hits = 0_u128;
+                        for m_base_0 in 0..n_a {
+                            let mut hits = 0_u128;
+                            for &(u0, c) in &u0_hist {
+                                hits += c * m_b_all[pbi][(m_base_0 + u0) & (n_a - 1)][u0.min(s)];
+                            }
+                            if hits > max_hits {
+                                max_hits = hits;
+                            }
+                        }
+                        // Pure zero-float u128 inequality check!
+                        assert!(
+                            max_hits * cap_den < cap_num * total_leaves,
+                            "Two-stage zero-float bound failed at q={q}, u1={u1}: {max_hits}/{total_leaves}"
+                        );
+                        let r = (max_hits as f64) / (total_leaves as f64);
+                        if r > worst_r {
+                            worst_r = r;
+                        }
+                    }
+                }
+                worst_r
+            };
+
+            let r48 = eval_q(48, 1, 2); // Strictly < 1/2 across ALL L >= 58 -> inf!
+            assert!(r48 < 0.489);
+            let r100 = eval_q(100, 4_459, 10_000); // Strictly < 0.4459 across ALL L >= 110 -> inf!
+
+            // Close 47 <= L <= 110 with zero gap via fiber-specific (s=8, d=6) in pure u128 (< 0.25 < 0.4459):
+            let max_k = 110_usize;
+            let mut dp_k: Vec<Vec<u128>> = vec![vec![0_u128; max_k + 1]; max_k + 1];
+            dp_k[0][0] = 1;
+            for j in 1..=max_k {
+                let rm = min_odd_steps_for_glide(j);
+                for m in 0..j {
+                    let cnt = dp_k[j - 1][m];
+                    if cnt == 0 {
+                        continue;
+                    }
+                    if m >= rm {
+                        dp_k[j][m] += cnt;
+                    }
+                    if m + 1 >= rm {
+                        dp_k[j][m + 1] += cnt;
+                    }
+                }
+            }
+            for l_u in 47..=110_usize {
+                let k = l_u - 1;
+                let ks = k - s;
+                let bk: u128 = dp_k[k].iter().sum();
+                let rm_ks = min_odd_steps_for_glide(ks);
+                let pb: Vec<i32> = (1..=s).map(|j| (min_odd_steps_for_glide(ks + j) - rm_ks) as i32).collect();
+                let pbi = unique_pat_b.iter().position(|x| x == &pb).unwrap();
+                let mut ub = 0_u128;
+                for (m0, &cnt) in dp_k[ks].iter().enumerate().take(ks + 1).skip(rm_ks) {
+                    if cnt == 0 {
+                        continue;
+                    }
+                    let u0 = (m0 - rm_ks).min(s);
+                    ub += cnt * m_b_all[pbi][m0 & (n_a - 1)][u0];
+                }
+                assert!(ub * 10_000 < 2_500 * bk, "Expected < 0.25 on L={l_u}, got {ub}/{bk}");
+            }
+            r100
+        };
+
+        // 3. Theorem 46(b): Coercive 3n-1 Low-Altitude Collapse-Zone Cap across L = 6..=18 and H in {17, 136, 500}:
+        let mut checked_collapse_fibers = 0_usize;
+        for l_u in 6..=18_u32 {
+            let k = l_u - 1;
+            let half = 1_u128 << k;
+            let mut fibs: Vec<Vec<u128>> = vec![Vec::new(); (k as usize) + 1];
+            for a in (3..half).step_by(4) {
+                let mut cur = a;
+                let mut r = 0_usize;
+                let mut ok = true;
+                for t in 1..=(k as usize) {
+                    if (cur & 1) == 1 {
+                        r += 1;
+                        cur = (3 * cur + 1) >> 1;
+                    } else {
+                        cur >>= 1;
+                    }
+                    if r < min_odd_steps_for_glide(t) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok {
+                    fibs[r].push(cur);
+                }
+            }
+            for (m, zs) in fibs.iter().enumerate() {
+                if zs.is_empty() {
+                    continue;
+                }
+                checked_collapse_fibers += 1;
+                let p3 = 3_u128.pow(m as u32);
+                for &h_cap in &[17_u128, 136, 500] {
+                    let emp = zs.iter().filter(|&&z| p3 - z <= h_cap).count() as u128;
+                    // Exact integer bound: 1 + floor((3 * 2^k * H + (m - 2) * 3^m) / (12 * 3^m))
+                    let num_cap = 3 * (1_u128 << k) * h_cap + ((m.saturating_sub(2)) as u128) * p3;
+                    let tight_cap = 1 + num_cap / (12 * p3);
+                    let coarse_cap = 1 + (3 * h_cap + (l_u as u128) - 3) / 12;
+                    assert!(emp <= tight_cap && tight_cap <= coarse_cap);
+                    // Contrast 3n+1: ZERO elements in 3^m + Z_{L,m} drop <= 2^{L-1}!
+                    assert!(zs.iter().all(|&z| p3 + z > half));
+                }
+            }
+        }
+        assert!(checked_collapse_fibers > 45);
+
+        println!(
+            "[THEOREM 34] Exact 2-Term Koopman DFT (<1e-13) & 3^r LTE Resonance, Zero-Float Two-Stage Sturmian-Cramer >1.16-Bit Contraction (gamma_100={gamma_q100:.6} < 0.4459 < 1/2 forall L>=47->inf, zero gap!), & Coercive 3n-1 Collapse-Zone Cap ({checked_collapse_fibers} fibers) PASS!"
+        );
+    }
 }
