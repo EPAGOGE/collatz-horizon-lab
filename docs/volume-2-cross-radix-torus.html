@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map — Justin T. Hill (EPAGOGE Research)</title>
+  <meta name="description" content="Volume II develops an unconditional structural, harmonic-analytic, and Diophantine theory of multi-step carry propagation across the Base-2 / Base-3 boundary for the parameter-free Horizon-Wall acceleration T_wall of the Collatz map (40 self-contained unconditional theorems acros...">
+  <meta name="author" content="Justin T. Hill">
+  <meta name="keywords" content="Collatz problem, cross-radix Fourier analysis, exponential sums, Vaaler Beurling-Selberg majorant, Linnik dispersion method, Garden of Eden, Sturmian rotation, p-adic linear forms in logarithms, Bugeaud-Laurent, Rust">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+  <link rel="canonical" href="https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html">
+
+  <!-- Google Scholar / Highwire Press Indexing Metadata -->
+  <meta name="citation_title" content="Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map">
+  <meta name="citation_author" content="Hill, Justin T.">
+  <meta name="citation_author_institution" content="EPAGOGE Research">
+  <meta name="citation_author_email" content="justin@epagoge.io">
+  <meta name="citation_publication_date" content="2026/12/12">
+  <meta name="citation_online_date" content="2026/12/12">
+  <meta name="citation_technical_report_institution" content="EPAGOGE Research">
+  <meta name="citation_technical_report_number" content="EPAGOGE-2026-COLLATZ-VOL2-v20">
+  <meta name="citation_pdf_url" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf">
+  <meta name="citation_abstract_html_url" content="https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html">
+  <meta name="citation_language" content="en">
+  <meta name="citation_keywords" content="Collatz problem">
+  <meta name="citation_keywords" content="cross-radix Fourier analysis">
+  <meta name="citation_keywords" content="exponential sums">
+  <meta name="citation_keywords" content="Vaaler Beurling-Selberg majorant">
+  <meta name="citation_keywords" content="Linnik dispersion method">
+  <meta name="citation_keywords" content="Garden of Eden">
+  <meta name="citation_keywords" content="Sturmian rotation">
+  <meta name="citation_keywords" content="p-adic linear forms in logarithms">
+  <meta name="citation_keywords" content="Bugeaud-Laurent">
+  <meta name="citation_keywords" content="Rust">
+
+  <!-- Dublin Core Academic Metadata -->
+  <meta name="DC.title" content="Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map">
+  <meta name="DC.creator" content="Hill, Justin T.">
+  <meta name="DC.date" content="2026-12-12">
+  <meta name="DC.description" content="Volume II develops an unconditional structural, harmonic-analytic, and Diophantine theory of multi-step carry propagation across the Base-2 / Base-3 boundary for the parameter-free Horizon-Wall acceleration T_wall of the Collatz map (40 self-contained unconditional theorems across Parts I-VI: 33 pure Zero-Baker + 7 with explicit effective Baker-Rhin / Bugeaud-Laurent / Subspace clauses). Results include: the W ~ 650 squaring-tower sublinear staircase and 3^M exclusion (Theorems 1-8); O(L^{-0.356} 0.97629^L) shell coalescence, 100% asymptotic Climbing Garden-of-Eden, the 9^(-m) Cross-Radix Holographic Secret-Sharing Blackout Theorem, and the universal n &lt;= 7 Zero-Baker Sturmian rail ceiling (Theorems 9-17); CRT slit lifting and O(w L^2) layer-shifted lower-bidiagonal transfer factorizations on the Cross-Radix Torus and Telescoped w-Wall Big Torus (Theorems 18-33), featuring the Two-Term Discrete-Atom IPR phase transition at w_crit = 19.9822 and a 625x Sliding-Window Abel-Summation Vaaler bound certifying &lt; 1 survivor (0.0024 worms) from 1.55B Fourier modes on w = 4, L = 8; and Part VI breakthroughs (Theorems 34-40) establishing pointwise v_0-wise coset Parseval, 4-sector Z/QZ completion, O_w(L_0^{2w}) sky-stratum bounds, 3^(2R)-injectivity carry-fiber saturation across 54.63M patterns / 41.4B pairs / 27.1B triples, complete non-monotone Ballot-excursion theory, and 100% effective Bugeaud-Laurent p-adic two-logarithm thresholds.">
+  <meta name="DC.publisher" content="EPAGOGE Research">
+  <meta name="DC.rights" content="CC-BY-4.0">
+  <meta name="DC.format" content="application/pdf">
+  <meta name="DC.identifier" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf">
+
+  <!-- OpenGraph / Social Card Metadata -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map">
+  <meta property="og:description" content="Volume II develops an unconditional structural, harmonic-analytic, and Diophantine theory of multi-step carry propagation across the Base-2 / Base-3 boundary for the parameter-free Horizon-Wall acceleration T_wall of the Collatz map (40 sel...">
+  <meta property="og:url" content="https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html">
+  <meta property="og:site_name" content="EPAGOGE Research — Collatz Carry-Horizon &amp; Cross-Radix Torus Program">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map">
+  <meta name="twitter:description" content="Volume II develops an unconditional structural, harmonic-analytic, and Diophantine theory of multi-step carry propagation across the Base-2 / Base-3 boundary for the parameter-free Horizon-Wall acceleration T_wall of the Collatz map (40 sel...">
+
+  <!-- Schema.org ScholarlyArticle Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map",
+  "name": "Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Justin T. Hill",
+      "givenName": "Justin T.",
+      "familyName": "Hill",
+      "email": "justin@epagoge.io",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "EPAGOGE Research"
+      }
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "EPAGOGE Research"
+  },
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html",
+  "mainEntityOfPage": "https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html",
+  "keywords": "Collatz problem, cross-radix Fourier analysis, exponential sums, Vaaler Beurling-Selberg majorant, Linnik dispersion method, Garden of Eden, Sturmian rotation, p-adic linear forms in logarithms, Bugeaud-Laurent, Rust",
+  "abstract": "Volume II develops an unconditional structural, harmonic-analytic, and Diophantine theory of multi-step carry propagation across the Base-2 / Base-3 boundary for the parameter-free Horizon-Wall acceleration T_wall of the Collatz map (40 self-contained unconditional theorems across Parts I-VI: 33 pure Zero-Baker + 7 with explicit effective Baker-Rhin / Bugeaud-Laurent / Subspace clauses). Results include: the W ~ 650 squaring-tower sublinear staircase and 3^M exclusion (Theorems 1-8); O(L^{-0.356} 0.97629^L) shell coalescence, 100% asymptotic Climbing Garden-of-Eden, the 9^(-m) Cross-Radix Holographic Secret-Sharing Blackout Theorem, and the universal n <= 7 Zero-Baker Sturmian rail ceiling (Theorems 9-17); CRT slit lifting and O(w L^2) layer-shifted lower-bidiagonal transfer factorizations on the Cross-Radix Torus and Telescoped w-Wall Big Torus (Theorems 18-33), featuring the Two-Term Discrete-Atom IPR phase transition at w_crit = 19.9822 and a 625x Sliding-Window Abel-Summation Vaaler bound certifying < 1 survivor (0.0024 worms) from 1.55B Fourier modes on w = 4, L = 8; and Part VI breakthroughs (Theorems 34-40) establishing pointwise v_0-wise coset Parseval, 4-sector Z/QZ completion, O_w(L_0^{2w}) sky-stratum bounds, 3^(2R)-injectivity carry-fiber saturation across 54.63M patterns / 41.4B pairs / 27.1B triples, complete non-monotone Ballot-excursion theory, and 100% effective Bugeaud-Laurent p-adic two-logarithm thresholds.",
+  "numberOfPages": 52,
+  "codeRepository": "https://github.com/EPAGOGE/collatz-horizon-lab",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf",
+    "encodingFormat": "application/pdf",
+    "contentSize": "1263398 B",
+    "sha256": "a8bc2ae85df4bba45686ae73776ec017d4f55c7908a279f84d28a75157e857e7"
+  }
+}
+  </script>
+
+  <style>
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --navy: #1e3a8a;
+  --accent: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --badge-bg: #eff6ff;
+  --badge-fg: #1d4ed8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.62;
+}
+header.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 24px;
+  border-bottom: 1px solid #1e293b;
+}
+header.topbar .wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header.topbar a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+header.topbar a:hover { color: #ffffff; text-decoration: underline; }
+.brand { font-weight: 700; letter-spacing: 0.02em; color: #ffffff !important; }
+main {
+  max-width: 1080px;
+  margin: 28px auto 60px;
+  padding: 0 20px;
+}
+.hero, .card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.badge {
+  display: inline-block;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: 1.72rem;
+  line-height: 1.28;
+  margin: 4px 0 12px;
+  color: #0f172a;
+}
+h2 {
+  font-size: 1.22rem;
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+.meta {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 16px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #1d4ed8; }
+.btn:hover { border-color: #cbd5e1; }
+.abstract-box {
+  background: #f8fafc;
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 4px;
+  font-size: 0.96rem;
+  color: #1e293b;
+}
+.pdf-frame {
+  width: 100%;
+  height: 820px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+pre.bib {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+.kw-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.kw {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 9px;
+  border-radius: 4px;
+}
+.notice {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-top: 14px;
+}
+footer {
+  max-width: 1080px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+code.hash {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">EPAGOGE Research · Collatz Program (v20.0.0)</a>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="index.html">All 5 Papers</a>
+        <a href="executive-overview.html">Fast-Skim</a>
+        <a href="binary-squaring-tower-3m-exclusion.html">Squaring-Tower</a>
+        <a href="volume-1-carry-horizon-shtuka.html">Volume I</a>
+        <a href="volume-2-cross-radix-torus.html">Volume II</a>
+        <a href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">GitHub &amp; Verifiers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="hero">
+      <span class="badge">Volume II Monograph · 40 Unconditional Theorems (52 pp.)</span>
+      <h1>Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map</h1>
+      <div class="meta">
+        <strong>Justin T. Hill</strong> · <em>EPAGOGE Research</em> (<a href="mailto:justin@epagoge.io">justin@epagoge.io</a>) ·
+        Published 2026-12-12 · 52 pages · Report <code>EPAGOGE-2026-COLLATZ-VOL2-v20</code> · License: CC-BY-4.0
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf">Download PDF (1.20 MB)</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/paper/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.tex" target="_blank" rel="noopener">LaTeX Source (.tex)</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/paper/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.md" target="_blank" rel="noopener">Markdown Source</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">Rust &amp; Python Verifiers</a>
+        <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText);this.innerText='Copied BibTeX!';">Copy BibTeX</button>
+      </div>
+
+      <h2 style="margin-top:22px;">Abstract</h2>
+      <div class="abstract-box">Volume II develops an unconditional structural, harmonic-analytic, and Diophantine theory of multi-step carry propagation across the Base-2 / Base-3 boundary for the parameter-free Horizon-Wall acceleration T_wall of the Collatz map (40 self-contained unconditional theorems across Parts I-VI: 33 pure Zero-Baker + 7 with explicit effective Baker-Rhin / Bugeaud-Laurent / Subspace clauses). Results include: the W ~ 650 squaring-tower sublinear staircase and 3^M exclusion (Theorems 1-8); O(L^{-0.356} 0.97629^L) shell coalescence, 100% asymptotic Climbing Garden-of-Eden, the 9^(-m) Cross-Radix Holographic Secret-Sharing Blackout Theorem, and the universal n &lt;= 7 Zero-Baker Sturmian rail ceiling (Theorems 9-17); CRT slit lifting and O(w L^2) layer-shifted lower-bidiagonal transfer factorizations on the Cross-Radix Torus and Telescoped w-Wall Big Torus (Theorems 18-33), featuring the Two-Term Discrete-Atom IPR phase transition at w_crit = 19.9822 and a 625x Sliding-Window Abel-Summation Vaaler bound certifying &lt; 1 survivor (0.0024 worms) from 1.55B Fourier modes on w = 4, L = 8; and Part VI breakthroughs (Theorems 34-40) establishing pointwise v_0-wise coset Parseval, 4-sector Z/QZ completion, O_w(L_0^{2w}) sky-stratum bounds, 3^(2R)-injectivity carry-fiber saturation across 54.63M patterns / 41.4B pairs / 27.1B triples, complete non-monotone Ballot-excursion theory, and 100% effective Bugeaud-Laurent p-adic two-logarithm thresholds.</div>
+
+      <h2 style="margin-top:20px;">Key Contributions</h2>
+      <ul>
+      <li>100% asymptotic Climbing Garden-of-Eden, 9^(-m) Holographic Secret-Sharing Blackout, and universal n &lt;= 7 Zero-Baker Sturmian rail ceiling.</li>
+      <li>Factored O(w L^2) Cross-Radix Torus &amp; Telescoped Big-Torus transfer operators, Two-Term Discrete-Atom IPR law, and 625x Abel-Summation &lt; 1-worm Vaaler majorant (1.55B modes).</li>
+      <li>Multi-wall carry-fiber saturation c_3^big(w, L) ~ c_3(2, L) (41.4B pairs / 27.1B triples), complete non-monotone Ballot excursions, and effective Bugeaud–Laurent p-adic thresholds.</li>
+      </ul>
+
+      <div class="kw-list">
+      <span class="kw">Collatz problem</span>
+      <span class="kw">cross-radix Fourier analysis</span>
+      <span class="kw">exponential sums</span>
+      <span class="kw">Vaaler Beurling-Selberg majorant</span>
+      <span class="kw">Linnik dispersion method</span>
+      <span class="kw">Garden of Eden</span>
+      <span class="kw">Sturmian rotation</span>
+      <span class="kw">p-adic linear forms in logarithms</span>
+      <span class="kw">Bugeaud-Laurent</span>
+      <span class="kw">Rust</span>
+      </div>
+      <p style="margin-top:14px;font-size:0.82rem;color:#64748b;">
+        PDF SHA-256: <code class="hash">a8bc2ae85df4bba45686ae73776ec017d4f55c7908a279f84d28a75157e857e7</code>
+      </p>
+    </article>
+
+    <section class="card">
+      <h2>Inline PDF Reader</h2>
+      <iframe class="pdf-frame" src="pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf" title="Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map">
+        <p>Your browser does not support inline PDFs. <a href="pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf">Download the PDF directly</a>.</p>
+      </iframe>
+    </section>
+
+    <section class="card">
+      <h2>Cite This Paper (BibTeX)</h2>
+      <pre class="bib" id="bib">@techreport{hill2026_volume_2_cross_radix_torus,
+  author      = {Hill, Justin T.},
+  title       = {{Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map}},
+  institution = {EPAGOGE Research},
+  year        = {2026},
+  month       = dec,
+  number      = {EPAGOGE-2026-COLLATZ-VOL2-v20},
+  url         = {https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html},
+  note        = {PDF: https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf}
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Justin T. Hill · EPAGOGE Research · Papers licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>;
+    formal verification code licensed under <a href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/LICENSE">Apache-2.0</a>.
+  </footer>
+</body>
+</html>

@@ -1,17 +1,25 @@
-# `collatz-horizon-lab` — Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem
+# `collatz-horizon-lab` — The EPAGOGE Collatz Carry-Horizon & Cross-Radix Torus Program (Volumes I & II)
 
 **Author:** Justin T. Hill · **EPAGOGE Research** (`justin@epagoge.io`)  
-**Release:** Monograph v19 (`v19.0.0`, December 2026) · **46 Unconditional Theorems** · **`#![forbid(unsafe_code)]` Rust Verifier (`33/33` Suites, $70.37\text{T}$ / $2^{46}$ Frontier)**
+**Release:** Program Archive `v20.0.0` (December 2026) · **88 Unconditional Theorems & Propositions (Vol. I [48] + Vol. II [40])** · **`#![forbid(unsafe_code)]` Rust Verifiers ($2^{46}$ / $70.37\text{T}$ Frontier + $1.55\text{B}$-Mode Big-Torus & $54.63\text{M}$-Pattern Carry Suites)**
 
 ---
 
-## Papers Built in This Repository
+## Papers Built in This Repository (Live Web Pages + Direct PDFs)
 
-- **[90-Page Research Monograph (v19) — PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
-  *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem: Forty-Six Machine-Verified Unconditional Theorems, $70.37$-Trillion ($2^{46}$) Proof of Conjecture 7.1 ($L \le 46$), Distinct-Pair Endgame Equivalence, $\mathrm{SL}_2(\mathbb{Z})$ $51$-Circuit Exclusion, and Two-Stage $>1.16$-Bit All-$L$ Contraction ($L \ge 47$).*
-- **[4-Page Companion Technical Note — PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX source](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
-  *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
-- **[46-Theorem Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)**
+- **Live Research Portal (All 5 Papers + Embedded Readers + BibTeX):** **<https://epagoge.github.io/collatz-horizon-lab/>**
+
+1. **[11-Page Executive Fast-Skim Synthesis (Volumes I & II) — Web Page](https://epagoge.github.io/collatz-horizon-lab/executive-overview.html)** · **[PDF](paper/EPAGOGE_Collatz_Program_Executive_Overview_Vol1_and_Vol2_Dec2026.pdf)** ([Markdown](paper/EPAGOGE_Collatz_Program_Executive_Overview_Vol1_and_Vol2_Dec2026.md) · [LaTeX](paper/EPAGOGE_Collatz_Program_Executive_Overview_Vol1_and_Vol2_Dec2026.tex))  
+   *15-minute unified roadmap and complete 88-entry cross-index across Volumes I and II, with transparent specification of the remaining $L \to \infty$ analytic frontier.*
+2. **[10-Page Standalone Closed-Problem Paper (Binary Squaring-Tower & $3^M$ Exclusion) — Web Page](https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html)** · **[PDF](paper/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf)** ([Markdown](paper/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.md) · [LaTeX](paper/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.tex))  
+   *Sharp Binary Squaring-Tower Zero Tradeoffs, the $W \approx 650$ Sublinear $O_K(\sqrt{W\log_2 W})$ Negative-Borrow Staircase Crossover, and Exclusion of $3^M$ (8 unconditional theorems, zero open gaps).*
+3. **[90-Page Volume I Research Monograph — Web Page](https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html)** · **[PDF](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf)** ([LaTeX](paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex))  
+   *Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-$S$ MPS Reductions of the Collatz Problem (48 unconditional theorems & propositions across Sections 2–25, `#![forbid(unsafe_code)]` $2^{46}$ Rust proof, and $< 0.4459|\mathcal{H}_L|$ all-$L \ge 47 \to \infty$ Two-Stage Koopman–LTE Sturmian–Cramér contraction).*
+4. **[52-Page Volume II Research Monograph — Web Page](https://epagoge.github.io/collatz-horizon-lab/volume-2-cross-radix-torus.html)** · **[PDF](paper/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.pdf)** ([Markdown](paper/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.md) · [LaTeX](paper/EPAGOGE_Cross_Radix_Torus_and_Squaring_Tower_Theorems_Dec2026.tex))  
+   *Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map (40 unconditional theorems across Parts I–VI, accompanied by [`vol2-verifiers/`](vol2-verifiers/)).*
+5. **[4-Page Companion Technical Note — Web Page](https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html)** · **[PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
+   *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
+6. **[Volume I Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)** · **[Volume II Verifiers Guide](vol2-verifiers/README.md)**
 
 ![Stage 33: Two-Term Koopman Renormalization, LTE 3^r-Mode Resonance & Two-Stage >1.16-Bit All-L Contraction](figures/Collatz_Stage33_Koopman_LTE_and_TwoStage_Sturmian_Cramer.png)
 
@@ -89,33 +97,37 @@ By Theorems 5, 25, 26, 34, 35, and 41–46, for every shell $L \ge 47$, $|\mathc
 
 ---
 
-## Reproducing the Paper & Formal Verification
+## Reproducing All Five Papers & Formal Verification Suites
 
-### 1. Build Both PDFs from Source (`make paper`)
+### 1. Build All Five PDFs from Source (`make paper`)
 Requires TeX Live (`pdflatex`):
 ```bash
 make paper
 ```
-Outputs `paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf` and `paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf`.
+Builds all five PDFs inside `paper/` (Executive Fast-Skim Synthesis, Standalone Squaring-Tower Paper, Volume I Monograph, Volume II Monograph, and Companion Technical Note).
 
-### 2. Run the `#![forbid(unsafe_code)]` Rust Formal Verifier
-- **Fast Algebraic, Drift-Tube, Chiral-Mirror, Shtuka–Riesz, $3$-Adic Automaton, Distinct-Pair, $\mathrm{SL}_2(\mathbb{Z})$, $4$-Axiom Pair-Solver, Pinball River-Coalescence, Binary-Fuel Epoch, Sparse-Survivor Resonance, Sturmian Cross-Epoch & Koopman–LTE Two-Stage Suites (~11s, 31 suites):**
+### 2. Verify Both Volume I (`rust-verifier/`) and Volume II (`vol2-verifiers/`) Suites
+- **Compile & Syntax-Check All Volume I & Volume II Suites:**
+  ```bash
+  make verify-check verify-vol2-check
+  ```
+- **Fast Volume I Algebraic, Shtuka–Riesz, $3$-Adic Automaton, Distinct-Pair, $\mathrm{SL}_2(\mathbb{Z})$, Pinball River, Epoch, Sturmian & Koopman–LTE Suites (~11s, 31 suites):**
   ```bash
   make verify-fast
   ```
-- **Full `33/33` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
+- **Full Volume I `33/33` Suite Including All $1 \le n \le 2^{46} = 70.37\text{ Trillion}$ (~17 min on Apple Silicon):**
   ```bash
   make verify-full
   ```
-  Writes certified machine output to [`rust_formal_verification_report.json`](rust_formal_verification_report.json).
+  Writes certified machine output to [`rust_formal_verification_report.json`](rust_formal_verification_report.json). See [`vol2-verifiers/README.md`](vol2-verifiers/README.md) for running individual Volume II Rust & Python verifiers (`Theorems 1–40`).
 
 ### 3. Zenodo Archival DOI Readiness
-[`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json) are pre-configured at the repository root so toggling `EPAGOGE/collatz-horizon-lab` in Zenodo's GitHub integration and publishing a GitHub Release automatically mints an immutable archival DOI.
+[`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json) are pre-configured at the repository root (`v20.0.0`) for both direct Zenodo web upload (`zenodo.org/uploads/new`, no sponsor or public GitHub trigger required) and automated GitHub-Zenodo Release DOI minting.
 
 ---
 
 ## License
 
 Copyright © 2026 **Justin T. Hill · EPAGOGE Research**.
-- **Software, Zero-`unsafe` Rust Verifier & Audit Scripts (`rust-verifier/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
-- **Monograph v19, Companion Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).
+- **Software, Zero-`unsafe` Rust Verifiers & Audit Scripts (`rust-verifier/`, `vol2-verifiers/`, `*.py`, `Makefile`):** Licensed under [Apache-2.0](LICENSE).
+- **Volumes I & II Monographs, Executive Synthesis, Standalone Squaring-Tower Paper, Technical Note, Blueprint & Figures (`paper/`, `docs/`, `figures/`):** Licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)).

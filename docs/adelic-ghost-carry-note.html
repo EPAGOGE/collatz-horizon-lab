@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It — Justin T. Hill (EPAGOGE Research)</title>
+  <meta name="description" content="Automated Collatz proof searches based on modular residue-profile induction budgets V(n) = log_2 n + theta(n mod 2^k) repeatedly encounter a striking obstruction where tuning theta leaves one stubborn profile (such as (2;1,4)) or shifts positive drift onto three parent profiles. ...">
+  <meta name="author" content="Justin T. Hill">
+  <meta name="keywords" content="Collatz problem, Farkas lemma, linear programming duality, 2-adic rational cycles, Lyapunov function, base-3 carry coboundary">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+  <link rel="canonical" href="https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html">
+
+  <!-- Google Scholar / Highwire Press Indexing Metadata -->
+  <meta name="citation_title" content="Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It">
+  <meta name="citation_author" content="Hill, Justin T.">
+  <meta name="citation_author_institution" content="EPAGOGE Research">
+  <meta name="citation_author_email" content="justin@epagoge.io">
+  <meta name="citation_publication_date" content="2026/12/11">
+  <meta name="citation_online_date" content="2026/12/11">
+  <meta name="citation_technical_report_institution" content="EPAGOGE Research">
+  <meta name="citation_technical_report_number" content="EPAGOGE-2026-COLLATZ-NOTE-v20">
+  <meta name="citation_pdf_url" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf">
+  <meta name="citation_abstract_html_url" content="https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html">
+  <meta name="citation_language" content="en">
+  <meta name="citation_keywords" content="Collatz problem">
+  <meta name="citation_keywords" content="Farkas lemma">
+  <meta name="citation_keywords" content="linear programming duality">
+  <meta name="citation_keywords" content="2-adic rational cycles">
+  <meta name="citation_keywords" content="Lyapunov function">
+  <meta name="citation_keywords" content="base-3 carry coboundary">
+
+  <!-- Dublin Core Academic Metadata -->
+  <meta name="DC.title" content="Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It">
+  <meta name="DC.creator" content="Hill, Justin T.">
+  <meta name="DC.date" content="2026-12-11">
+  <meta name="DC.description" content="Automated Collatz proof searches based on modular residue-profile induction budgets V(n) = log_2 n + theta(n mod 2^k) repeatedly encounter a striking obstruction where tuning theta leaves one stubborn profile (such as (2;1,4)) or shifts positive drift onto three parent profiles. We prove four machine-verified theorems explaining this phenomenon via Farkas LP duality on negative rational ghost loops in Z_2 cap Q_{&lt;0}, prove the global constant-lookahead bound sup Delta_M V / M &gt;= log_2(3/2), derive the universal base-3 digit-sum coboundary 2 s_3(T_bit(x)) - s_3(x) = 2 B(x) + 3 epsilon(x), and construct a parameter-free coercive proportional-horizon ghost potential.">
+  <meta name="DC.publisher" content="EPAGOGE Research">
+  <meta name="DC.rights" content="CC-BY-4.0">
+  <meta name="DC.format" content="application/pdf">
+  <meta name="DC.identifier" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf">
+
+  <!-- OpenGraph / Social Card Metadata -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It">
+  <meta property="og:description" content="Automated Collatz proof searches based on modular residue-profile induction budgets V(n) = log_2 n + theta(n mod 2^k) repeatedly encounter a striking obstruction where tuning theta leaves one stubborn profile (such as (2;1,4)) or shifts pos...">
+  <meta property="og:url" content="https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html">
+  <meta property="og:site_name" content="EPAGOGE Research — Collatz Carry-Horizon &amp; Cross-Radix Torus Program">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It">
+  <meta name="twitter:description" content="Automated Collatz proof searches based on modular residue-profile induction budgets V(n) = log_2 n + theta(n mod 2^k) repeatedly encounter a striking obstruction where tuning theta leaves one stubborn profile (such as (2;1,4)) or shifts pos...">
+
+  <!-- Schema.org ScholarlyArticle Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Why Modular Residue-Profile Budgets Hit the 'One-Profile vs. Three-Profile' Wall in Collatz \u2014 and How Coercive Adelic Ghost-Carry Potentials Break It",
+  "name": "Why Modular Residue-Profile Budgets Hit the 'One-Profile vs. Three-Profile' Wall in Collatz \u2014 and How Coercive Adelic Ghost-Carry Potentials Break It",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Justin T. Hill",
+      "givenName": "Justin T.",
+      "familyName": "Hill",
+      "email": "justin@epagoge.io",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "EPAGOGE Research"
+      }
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "EPAGOGE Research"
+  },
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html",
+  "mainEntityOfPage": "https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html",
+  "keywords": "Collatz problem, Farkas lemma, linear programming duality, 2-adic rational cycles, Lyapunov function, base-3 carry coboundary",
+  "abstract": "Automated Collatz proof searches based on modular residue-profile induction budgets V(n) = log_2 n + theta(n mod 2^k) repeatedly encounter a striking obstruction where tuning theta leaves one stubborn profile (such as (2;1,4)) or shifts positive drift onto three parent profiles. We prove four machine-verified theorems explaining this phenomenon via Farkas LP duality on negative rational ghost loops in Z_2 cap Q_{<0}, prove the global constant-lookahead bound sup Delta_M V / M >= log_2(3/2), derive the universal base-3 digit-sum coboundary 2 s_3(T_bit(x)) - s_3(x) = 2 B(x) + 3 epsilon(x), and construct a parameter-free coercive proportional-horizon ghost potential.",
+  "numberOfPages": 4,
+  "codeRepository": "https://github.com/EPAGOGE/collatz-horizon-lab",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf",
+    "encodingFormat": "application/pdf",
+    "contentSize": "1224033 B",
+    "sha256": "5725061908b20f81944709ba8eb14602001f9ab2a2c9bbbf84dfaf29abc773b2"
+  }
+}
+  </script>
+
+  <style>
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --navy: #1e3a8a;
+  --accent: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --badge-bg: #eff6ff;
+  --badge-fg: #1d4ed8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.62;
+}
+header.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 24px;
+  border-bottom: 1px solid #1e293b;
+}
+header.topbar .wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header.topbar a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+header.topbar a:hover { color: #ffffff; text-decoration: underline; }
+.brand { font-weight: 700; letter-spacing: 0.02em; color: #ffffff !important; }
+main {
+  max-width: 1080px;
+  margin: 28px auto 60px;
+  padding: 0 20px;
+}
+.hero, .card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.badge {
+  display: inline-block;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: 1.72rem;
+  line-height: 1.28;
+  margin: 4px 0 12px;
+  color: #0f172a;
+}
+h2 {
+  font-size: 1.22rem;
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+.meta {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 16px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #1d4ed8; }
+.btn:hover { border-color: #cbd5e1; }
+.abstract-box {
+  background: #f8fafc;
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 4px;
+  font-size: 0.96rem;
+  color: #1e293b;
+}
+.pdf-frame {
+  width: 100%;
+  height: 820px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+pre.bib {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+.kw-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.kw {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 9px;
+  border-radius: 4px;
+}
+.notice {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-top: 14px;
+}
+footer {
+  max-width: 1080px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+code.hash {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">EPAGOGE Research · Collatz Program (v20.0.0)</a>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="index.html">All 5 Papers</a>
+        <a href="executive-overview.html">Fast-Skim</a>
+        <a href="binary-squaring-tower-3m-exclusion.html">Squaring-Tower</a>
+        <a href="volume-1-carry-horizon-shtuka.html">Volume I</a>
+        <a href="volume-2-cross-radix-torus.html">Volume II</a>
+        <a href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">GitHub &amp; Verifiers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="hero">
+      <span class="badge">Companion Technical Note · Farkas LP Duality (4 pp.)</span>
+      <h1>Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It</h1>
+      <div class="meta">
+        <strong>Justin T. Hill</strong> · <em>EPAGOGE Research</em> (<a href="mailto:justin@epagoge.io">justin@epagoge.io</a>) ·
+        Published 2026-12-11 · 4 pages · Report <code>EPAGOGE-2026-COLLATZ-NOTE-v20</code> · License: CC-BY-4.0
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf">Download PDF (1.17 MB)</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex" target="_blank" rel="noopener">LaTeX Source (.tex)</a>
+        
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">Rust &amp; Python Verifiers</a>
+        <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText);this.innerText='Copied BibTeX!';">Copy BibTeX</button>
+      </div>
+
+      <h2 style="margin-top:22px;">Abstract</h2>
+      <div class="abstract-box">Automated Collatz proof searches based on modular residue-profile induction budgets V(n) = log_2 n + theta(n mod 2^k) repeatedly encounter a striking obstruction where tuning theta leaves one stubborn profile (such as (2;1,4)) or shifts positive drift onto three parent profiles. We prove four machine-verified theorems explaining this phenomenon via Farkas LP duality on negative rational ghost loops in Z_2 cap Q_{&lt;0}, prove the global constant-lookahead bound sup Delta_M V / M &gt;= log_2(3/2), derive the universal base-3 digit-sum coboundary 2 s_3(T_bit(x)) - s_3(x) = 2 B(x) + 3 epsilon(x), and construct a parameter-free coercive proportional-horizon ghost potential.</div>
+
+      <h2 style="margin-top:20px;">Key Contributions</h2>
+      <ul>
+      <li>Proves via Karp–Farkas LP duality why every constant-lookahead 2-adic residue-profile budget gets trapped by Z_2 cap Q_{&lt;0} rational ghost cycles.</li>
+      <li>Establishes the exact universal base-3 carry–parity coboundary and coercive proportional-horizon ghost depletion potential.</li>
+      </ul>
+
+      <div class="kw-list">
+      <span class="kw">Collatz problem</span>
+      <span class="kw">Farkas lemma</span>
+      <span class="kw">linear programming duality</span>
+      <span class="kw">2-adic rational cycles</span>
+      <span class="kw">Lyapunov function</span>
+      <span class="kw">base-3 carry coboundary</span>
+      </div>
+      <p style="margin-top:14px;font-size:0.82rem;color:#64748b;">
+        PDF SHA-256: <code class="hash">5725061908b20f81944709ba8eb14602001f9ab2a2c9bbbf84dfaf29abc773b2</code>
+      </p>
+    </article>
+
+    <section class="card">
+      <h2>Inline PDF Reader</h2>
+      <iframe class="pdf-frame" src="pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf" title="Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It">
+        <p>Your browser does not support inline PDFs. <a href="pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf">Download the PDF directly</a>.</p>
+      </iframe>
+    </section>
+
+    <section class="card">
+      <h2>Cite This Paper (BibTeX)</h2>
+      <pre class="bib" id="bib">@techreport{hill2026_adelic_ghost_carry_note,
+  author      = {Hill, Justin T.},
+  title       = {{Why Modular Residue-Profile Budgets Hit the &#x27;One-Profile vs. Three-Profile&#x27; Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It}},
+  institution = {EPAGOGE Research},
+  year        = {2026},
+  month       = dec,
+  number      = {EPAGOGE-2026-COLLATZ-NOTE-v20},
+  url         = {https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html},
+  note        = {PDF: https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf}
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Justin T. Hill · EPAGOGE Research · Papers licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>;
+    formal verification code licensed under <a href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/LICENSE">Apache-2.0</a>.
+  </footer>
+</body>
+</html>

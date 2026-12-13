@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M — Justin T. Hill (EPAGOGE Research)</title>
+  <meta name="description" content="Let z(X) := bit_len(X) - popcount(X) count the internal 0-bits in the binary expansion of an odd positive integer X, and let S_W denote the W-bit odd binary shell. Dualizing Stolarsky&#x27;s problem on minimum Hamming weight of powers, we resolve the binary squaring-tower zero-sp...">
+  <meta name="author" content="Justin T. Hill">
+  <meta name="keywords" content="binary Hamming weight, Stolarsky problem, powers of integers, powers of three, Non-Adjacent Form, Reitwiesner, two&#x27;s-complement arithmetic, linear forms in two logarithms, digital expansions">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+  <link rel="canonical" href="https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html">
+
+  <!-- Google Scholar / Highwire Press Indexing Metadata -->
+  <meta name="citation_title" content="Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M">
+  <meta name="citation_author" content="Hill, Justin T.">
+  <meta name="citation_author_institution" content="EPAGOGE Research">
+  <meta name="citation_author_email" content="justin@epagoge.io">
+  <meta name="citation_publication_date" content="2026/12/12">
+  <meta name="citation_online_date" content="2026/12/12">
+  <meta name="citation_technical_report_institution" content="EPAGOGE Research">
+  <meta name="citation_technical_report_number" content="EPAGOGE-2026-SQUARING-TOWER-v20">
+  <meta name="citation_pdf_url" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf">
+  <meta name="citation_abstract_html_url" content="https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html">
+  <meta name="citation_language" content="en">
+  <meta name="citation_keywords" content="binary Hamming weight">
+  <meta name="citation_keywords" content="Stolarsky problem">
+  <meta name="citation_keywords" content="powers of integers">
+  <meta name="citation_keywords" content="powers of three">
+  <meta name="citation_keywords" content="Non-Adjacent Form">
+  <meta name="citation_keywords" content="Reitwiesner">
+  <meta name="citation_keywords" content="two&#x27;s-complement arithmetic">
+  <meta name="citation_keywords" content="linear forms in two logarithms">
+  <meta name="citation_keywords" content="digital expansions">
+
+  <!-- Dublin Core Academic Metadata -->
+  <meta name="DC.title" content="Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M">
+  <meta name="DC.creator" content="Hill, Justin T.">
+  <meta name="DC.date" content="2026-12-12">
+  <meta name="DC.description" content="Let z(X) := bit_len(X) - popcount(X) count the internal 0-bits in the binary expansion of an odd positive integer X, and let S_W denote the W-bit odd binary shell. Dualizing Stolarsky&#x27;s problem on minimum Hamming weight of powers, we resolve the binary squaring-tower zero-sparsity problem across finite and asymptotic regimes and exclude 3^M from the resulting sublinear mechanism (eight unconditionally proved theorems, zero open gaps). First, expanding 2^(2m) - Y^2 in two&#x27;s-complement coordinates yields the sharp universal quadratic tradeoff z(Y^2) + C(z(Y)+2, 2) &gt;= m + 1 (attained with equality for every m &gt;= 2), forcing min_{A in S_W} max(z(A^2), z(A^4)) &gt;= 2 sqrt(W) - 3, the Sidon B_2 1-density cap &lt;= 72.855%, and the elementary Zero-Baker bound 2 z(3^L) + C(z(3^ceil(L/2))+2, 2) &gt;= (log_2 3 / 2) L - 1. Second, although exhaustive (W &lt;= 32, 1.07B integers) and bidirectional Newton-Hensel (W &lt;= 64, 4.61e18 integers) censuses track linear carry thermalization (~0.858W-1.195W out to W = 128), periodic negative-borrow staircases shatter linear zero density around W ~ 650 for every K &gt;= 1: min_{A in S_W} z(A^(2^K)) = O(2^(3K/2) sqrt(W log_2 W)) = o(W) (99.595% ones across 15.73M bits of A^4 at W = 3.93M). Third, via the bitwise Reitwiesner-XOR NAF law w_pm(X) = popcount(X xor 3X), a 6-step cyclotomic proof that w_pm(3^M) &gt;= 4 for all M &gt;= 5, a 158.5M-bit u128 modular scan (M &lt;= 10^8), and effective two-logarithm bounds capping g_top1(3^M) = O(log W), we prove 3^M never enters this sublinear staircase regime.">
+  <meta name="DC.publisher" content="EPAGOGE Research">
+  <meta name="DC.rights" content="CC-BY-4.0">
+  <meta name="DC.format" content="application/pdf">
+  <meta name="DC.identifier" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf">
+
+  <!-- OpenGraph / Social Card Metadata -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M">
+  <meta property="og:description" content="Let z(X) := bit_len(X) - popcount(X) count the internal 0-bits in the binary expansion of an odd positive integer X, and let S_W denote the W-bit odd binary shell. Dualizing Stolarsky&#x27;s problem on minimum Hamming weight of powers, we r...">
+  <meta property="og:url" content="https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html">
+  <meta property="og:site_name" content="EPAGOGE Research — Collatz Carry-Horizon &amp; Cross-Radix Torus Program">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M">
+  <meta name="twitter:description" content="Let z(X) := bit_len(X) - popcount(X) count the internal 0-bits in the binary expansion of an odd positive integer X, and let S_W denote the W-bit odd binary shell. Dualizing Stolarsky&#x27;s problem on minimum Hamming weight of powers, we r...">
+
+  <!-- Schema.org ScholarlyArticle Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M",
+  "name": "Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Justin T. Hill",
+      "givenName": "Justin T.",
+      "familyName": "Hill",
+      "email": "justin@epagoge.io",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "EPAGOGE Research"
+      }
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "EPAGOGE Research"
+  },
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html",
+  "mainEntityOfPage": "https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html",
+  "keywords": "binary Hamming weight, Stolarsky problem, powers of integers, powers of three, Non-Adjacent Form, Reitwiesner, two's-complement arithmetic, linear forms in two logarithms, digital expansions",
+  "abstract": "Let z(X) := bit_len(X) - popcount(X) count the internal 0-bits in the binary expansion of an odd positive integer X, and let S_W denote the W-bit odd binary shell. Dualizing Stolarsky's problem on minimum Hamming weight of powers, we resolve the binary squaring-tower zero-sparsity problem across finite and asymptotic regimes and exclude 3^M from the resulting sublinear mechanism (eight unconditionally proved theorems, zero open gaps). First, expanding 2^(2m) - Y^2 in two's-complement coordinates yields the sharp universal quadratic tradeoff z(Y^2) + C(z(Y)+2, 2) >= m + 1 (attained with equality for every m >= 2), forcing min_{A in S_W} max(z(A^2), z(A^4)) >= 2 sqrt(W) - 3, the Sidon B_2 1-density cap <= 72.855%, and the elementary Zero-Baker bound 2 z(3^L) + C(z(3^ceil(L/2))+2, 2) >= (log_2 3 / 2) L - 1. Second, although exhaustive (W <= 32, 1.07B integers) and bidirectional Newton-Hensel (W <= 64, 4.61e18 integers) censuses track linear carry thermalization (~0.858W-1.195W out to W = 128), periodic negative-borrow staircases shatter linear zero density around W ~ 650 for every K >= 1: min_{A in S_W} z(A^(2^K)) = O(2^(3K/2) sqrt(W log_2 W)) = o(W) (99.595% ones across 15.73M bits of A^4 at W = 3.93M). Third, via the bitwise Reitwiesner-XOR NAF law w_pm(X) = popcount(X xor 3X), a 6-step cyclotomic proof that w_pm(3^M) >= 4 for all M >= 5, a 158.5M-bit u128 modular scan (M <= 10^8), and effective two-logarithm bounds capping g_top1(3^M) = O(log W), we prove 3^M never enters this sublinear staircase regime.",
+  "numberOfPages": 10,
+  "codeRepository": "https://github.com/EPAGOGE/collatz-horizon-lab",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf",
+    "encodingFormat": "application/pdf",
+    "contentSize": "663349 B",
+    "sha256": "087853025f7ed22d5f58e1d7511a3287c90be041072dc1b7cf82192cffd9a915"
+  }
+}
+  </script>
+
+  <style>
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --navy: #1e3a8a;
+  --accent: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --badge-bg: #eff6ff;
+  --badge-fg: #1d4ed8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.62;
+}
+header.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 24px;
+  border-bottom: 1px solid #1e293b;
+}
+header.topbar .wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header.topbar a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+header.topbar a:hover { color: #ffffff; text-decoration: underline; }
+.brand { font-weight: 700; letter-spacing: 0.02em; color: #ffffff !important; }
+main {
+  max-width: 1080px;
+  margin: 28px auto 60px;
+  padding: 0 20px;
+}
+.hero, .card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.badge {
+  display: inline-block;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: 1.72rem;
+  line-height: 1.28;
+  margin: 4px 0 12px;
+  color: #0f172a;
+}
+h2 {
+  font-size: 1.22rem;
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+.meta {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 16px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #1d4ed8; }
+.btn:hover { border-color: #cbd5e1; }
+.abstract-box {
+  background: #f8fafc;
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 4px;
+  font-size: 0.96rem;
+  color: #1e293b;
+}
+.pdf-frame {
+  width: 100%;
+  height: 820px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+pre.bib {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+.kw-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.kw {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 9px;
+  border-radius: 4px;
+}
+.notice {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-top: 14px;
+}
+footer {
+  max-width: 1080px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+code.hash {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">EPAGOGE Research · Collatz Program (v20.0.0)</a>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="index.html">All 5 Papers</a>
+        <a href="executive-overview.html">Fast-Skim</a>
+        <a href="binary-squaring-tower-3m-exclusion.html">Squaring-Tower</a>
+        <a href="volume-1-carry-horizon-shtuka.html">Volume I</a>
+        <a href="volume-2-cross-radix-torus.html">Volume II</a>
+        <a href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">GitHub &amp; Verifiers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="hero">
+      <span class="badge">Standalone Closed-Problem Paper · Digital Number Theory (10 pp.)</span>
+      <h1>Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M</h1>
+      <div class="meta">
+        <strong>Justin T. Hill</strong> · <em>EPAGOGE Research</em> (<a href="mailto:justin@epagoge.io">justin@epagoge.io</a>) ·
+        Published 2026-12-12 · 10 pages · Report <code>EPAGOGE-2026-SQUARING-TOWER-v20</code> · License: CC-BY-4.0
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf">Download PDF (0.63 MB)</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/paper/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.tex" target="_blank" rel="noopener">LaTeX Source (.tex)</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/paper/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.md" target="_blank" rel="noopener">Markdown Source</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">Rust &amp; Python Verifiers</a>
+        <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText);this.innerText='Copied BibTeX!';">Copy BibTeX</button>
+      </div>
+
+      <h2 style="margin-top:22px;">Abstract</h2>
+      <div class="abstract-box">Let z(X) := bit_len(X) - popcount(X) count the internal 0-bits in the binary expansion of an odd positive integer X, and let S_W denote the W-bit odd binary shell. Dualizing Stolarsky&#x27;s problem on minimum Hamming weight of powers, we resolve the binary squaring-tower zero-sparsity problem across finite and asymptotic regimes and exclude 3^M from the resulting sublinear mechanism (eight unconditionally proved theorems, zero open gaps). First, expanding 2^(2m) - Y^2 in two&#x27;s-complement coordinates yields the sharp universal quadratic tradeoff z(Y^2) + C(z(Y)+2, 2) &gt;= m + 1 (attained with equality for every m &gt;= 2), forcing min_{A in S_W} max(z(A^2), z(A^4)) &gt;= 2 sqrt(W) - 3, the Sidon B_2 1-density cap &lt;= 72.855%, and the elementary Zero-Baker bound 2 z(3^L) + C(z(3^ceil(L/2))+2, 2) &gt;= (log_2 3 / 2) L - 1. Second, although exhaustive (W &lt;= 32, 1.07B integers) and bidirectional Newton-Hensel (W &lt;= 64, 4.61e18 integers) censuses track linear carry thermalization (~0.858W-1.195W out to W = 128), periodic negative-borrow staircases shatter linear zero density around W ~ 650 for every K &gt;= 1: min_{A in S_W} z(A^(2^K)) = O(2^(3K/2) sqrt(W log_2 W)) = o(W) (99.595% ones across 15.73M bits of A^4 at W = 3.93M). Third, via the bitwise Reitwiesner-XOR NAF law w_pm(X) = popcount(X xor 3X), a 6-step cyclotomic proof that w_pm(3^M) &gt;= 4 for all M &gt;= 5, a 158.5M-bit u128 modular scan (M &lt;= 10^8), and effective two-logarithm bounds capping g_top1(3^M) = O(log W), we prove 3^M never enters this sublinear staircase regime.</div>
+
+      <h2 style="margin-top:20px;">Key Contributions</h2>
+      <ul>
+      <li>Sharp universal quadratic zero-tradeoff z(Y^2) + C(z(Y)+2, 2) &gt;= m + 1 with exact equality family for all m &gt;= 2.</li>
+      <li>Shatters the W &lt;= 128 linear carry-thermalization mirage at W ~ 650 via closed-form periodic negative-borrow staircases achieving z(A^(2^K)) = O_K(sqrt(W log_2 W)) = o(W).</li>
+      <li>Unconditionally excludes all powers of three 3^M (M &gt;= 1) via Reitwiesner-XOR NAF cyclotomic divisibility, 158.5M-bit u128 scan, and Rhin / LMN two-logarithm bounds.</li>
+      </ul>
+
+      <div class="kw-list">
+      <span class="kw">binary Hamming weight</span>
+      <span class="kw">Stolarsky problem</span>
+      <span class="kw">powers of integers</span>
+      <span class="kw">powers of three</span>
+      <span class="kw">Non-Adjacent Form</span>
+      <span class="kw">Reitwiesner</span>
+      <span class="kw">two&#x27;s-complement arithmetic</span>
+      <span class="kw">linear forms in two logarithms</span>
+      <span class="kw">digital expansions</span>
+      </div>
+      <p style="margin-top:14px;font-size:0.82rem;color:#64748b;">
+        PDF SHA-256: <code class="hash">087853025f7ed22d5f58e1d7511a3287c90be041072dc1b7cf82192cffd9a915</code>
+      </p>
+    </article>
+
+    <section class="card">
+      <h2>Inline PDF Reader</h2>
+      <iframe class="pdf-frame" src="pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf" title="Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M">
+        <p>Your browser does not support inline PDFs. <a href="pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf">Download the PDF directly</a>.</p>
+      </iframe>
+    </section>
+
+    <section class="card">
+      <h2>Cite This Paper (BibTeX)</h2>
+      <pre class="bib" id="bib">@techreport{hill2026_binary_squaring_tower_3m_exclusion,
+  author      = {Hill, Justin T.},
+  title       = {{Sharp Binary Squaring-Tower Zero Tradeoffs, the W ~ 650 Sublinear Negative-Borrow Staircase Crossover, and Exclusion of 3^M}},
+  institution = {EPAGOGE Research},
+  year        = {2026},
+  month       = dec,
+  number      = {EPAGOGE-2026-SQUARING-TOWER-v20},
+  url         = {https://epagoge.github.io/collatz-horizon-lab/binary-squaring-tower-3m-exclusion.html},
+  note        = {PDF: https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Binary_Squaring_Tower_Sparsity_and_3M_Exclusion_Dec2026.pdf}
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Justin T. Hill · EPAGOGE Research · Papers licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>;
+    formal verification code licensed under <a href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/LICENSE">Apache-2.0</a>.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem — Justin T. Hill (EPAGOGE Research)</title>
+  <meta name="description" content="Volume I establishes 48 machine-verified unconditional theorems and propositions across Sections 2-25 on the compressed 3n+1 Collatz map T_bit and the intrinsic binary-fuel Epoch Renormalization operator Phi_+(x) := T_{bit,+}^{L(x)-1}(x), audited against the Three-System Adversar...">
+  <meta name="author" content="Justin T. Hill">
+  <meta name="keywords" content="Collatz problem, 3n+1 conjecture, Shtuka coboundary gauge, Matrix Product States, 2-adic transfer operator, Doob martingale, Koopman operator, Sturmian words, formal verification, Rust">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+  <link rel="canonical" href="https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html">
+
+  <!-- Google Scholar / Highwire Press Indexing Metadata -->
+  <meta name="citation_title" content="Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem">
+  <meta name="citation_author" content="Hill, Justin T.">
+  <meta name="citation_author_institution" content="EPAGOGE Research">
+  <meta name="citation_author_email" content="justin@epagoge.io">
+  <meta name="citation_publication_date" content="2026/12/12">
+  <meta name="citation_online_date" content="2026/12/12">
+  <meta name="citation_technical_report_institution" content="EPAGOGE Research">
+  <meta name="citation_technical_report_number" content="EPAGOGE-2026-COLLATZ-VOL1-v20">
+  <meta name="citation_pdf_url" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf">
+  <meta name="citation_abstract_html_url" content="https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html">
+  <meta name="citation_language" content="en">
+  <meta name="citation_keywords" content="Collatz problem">
+  <meta name="citation_keywords" content="3n+1 conjecture">
+  <meta name="citation_keywords" content="Shtuka coboundary gauge">
+  <meta name="citation_keywords" content="Matrix Product States">
+  <meta name="citation_keywords" content="2-adic transfer operator">
+  <meta name="citation_keywords" content="Doob martingale">
+  <meta name="citation_keywords" content="Koopman operator">
+  <meta name="citation_keywords" content="Sturmian words">
+  <meta name="citation_keywords" content="formal verification">
+  <meta name="citation_keywords" content="Rust">
+
+  <!-- Dublin Core Academic Metadata -->
+  <meta name="DC.title" content="Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem">
+  <meta name="DC.creator" content="Hill, Justin T.">
+  <meta name="DC.date" content="2026-12-12">
+  <meta name="DC.description" content="Volume I establishes 48 machine-verified unconditional theorems and propositions across Sections 2-25 on the compressed 3n+1 Collatz map T_bit and the intrinsic binary-fuel Epoch Renormalization operator Phi_+(x) := T_{bit,+}^{L(x)-1}(x), audited against the Three-System Adversarial Litmus Test (3n+1 vs. 3n-1 vs. 5n+1) inside a standalone zero-unsafe Rust crate (#![forbid(unsafe_code)], 33/33 test suites). Key results include exact L^2 Shtuka transfer contraction, carry-free O(S^2) Matrix Product State (MPS) Fourier recursion out to 2^240, the 3n-1 Fourier-magnitude reflection and Karp-Farkas constant-lookahead Lyapunov impossibility theorems, self-contained Rust verification of all 1 &lt;= n &lt;= 2^46 = 70,368,744,177,664, ordered distinct-pair N(N-1)=0 endgame equivalence, Two-Term Koopman Fourier renormalization with Lifting-the-Exponent 3^r-mode resonance, and a zero-float Two-Stage Sturmian-Cramer operator proving unconditional &lt; 0.4459|H_L| (&gt;1.165-bit) cross-epoch survivor contraction across every unproved shell L &gt;= 47 -&gt; infinity with zero shell gap.">
+  <meta name="DC.publisher" content="EPAGOGE Research">
+  <meta name="DC.rights" content="CC-BY-4.0">
+  <meta name="DC.format" content="application/pdf">
+  <meta name="DC.identifier" content="https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf">
+
+  <!-- OpenGraph / Social Card Metadata -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem">
+  <meta property="og:description" content="Volume I establishes 48 machine-verified unconditional theorems and propositions across Sections 2-25 on the compressed 3n+1 Collatz map T_bit and the intrinsic binary-fuel Epoch Renormalization operator Phi_+(x) := T_{bit,+}^{L(x)-1}(x), a...">
+  <meta property="og:url" content="https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html">
+  <meta property="og:site_name" content="EPAGOGE Research — Collatz Carry-Horizon &amp; Cross-Radix Torus Program">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem">
+  <meta name="twitter:description" content="Volume I establishes 48 machine-verified unconditional theorems and propositions across Sections 2-25 on the compressed 3n+1 Collatz map T_bit and the intrinsic binary-fuel Epoch Renormalization operator Phi_+(x) := T_{bit,+}^{L(x)-1}(x), a...">
+
+  <!-- Schema.org ScholarlyArticle Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem",
+  "name": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Justin T. Hill",
+      "givenName": "Justin T.",
+      "familyName": "Hill",
+      "email": "justin@epagoge.io",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "EPAGOGE Research"
+      }
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "EPAGOGE Research"
+  },
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": "en",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html",
+  "mainEntityOfPage": "https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html",
+  "keywords": "Collatz problem, 3n+1 conjecture, Shtuka coboundary gauge, Matrix Product States, 2-adic transfer operator, Doob martingale, Koopman operator, Sturmian words, formal verification, Rust",
+  "abstract": "Volume I establishes 48 machine-verified unconditional theorems and propositions across Sections 2-25 on the compressed 3n+1 Collatz map T_bit and the intrinsic binary-fuel Epoch Renormalization operator Phi_+(x) := T_{bit,+}^{L(x)-1}(x), audited against the Three-System Adversarial Litmus Test (3n+1 vs. 3n-1 vs. 5n+1) inside a standalone zero-unsafe Rust crate (#![forbid(unsafe_code)], 33/33 test suites). Key results include exact L^2 Shtuka transfer contraction, carry-free O(S^2) Matrix Product State (MPS) Fourier recursion out to 2^240, the 3n-1 Fourier-magnitude reflection and Karp-Farkas constant-lookahead Lyapunov impossibility theorems, self-contained Rust verification of all 1 <= n <= 2^46 = 70,368,744,177,664, ordered distinct-pair N(N-1)=0 endgame equivalence, Two-Term Koopman Fourier renormalization with Lifting-the-Exponent 3^r-mode resonance, and a zero-float Two-Stage Sturmian-Cramer operator proving unconditional < 0.4459|H_L| (>1.165-bit) cross-epoch survivor contraction across every unproved shell L >= 47 -> infinity with zero shell gap.",
+  "numberOfPages": 90,
+  "codeRepository": "https://github.com/EPAGOGE/collatz-horizon-lab",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf",
+    "encodingFormat": "application/pdf",
+    "contentSize": "14756191 B",
+    "sha256": "46b7eba61dfe1c4e8f23b5a6b4130493f53a225a1c27bc5579ab549d6c50670e"
+  }
+}
+  </script>
+
+  <style>
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --navy: #1e3a8a;
+  --accent: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --badge-bg: #eff6ff;
+  --badge-fg: #1d4ed8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.62;
+}
+header.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 24px;
+  border-bottom: 1px solid #1e293b;
+}
+header.topbar .wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header.topbar a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+header.topbar a:hover { color: #ffffff; text-decoration: underline; }
+.brand { font-weight: 700; letter-spacing: 0.02em; color: #ffffff !important; }
+main {
+  max-width: 1080px;
+  margin: 28px auto 60px;
+  padding: 0 20px;
+}
+.hero, .card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.badge {
+  display: inline-block;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: 1.72rem;
+  line-height: 1.28;
+  margin: 4px 0 12px;
+  color: #0f172a;
+}
+h2 {
+  font-size: 1.22rem;
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+.meta {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 16px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #1d4ed8; }
+.btn:hover { border-color: #cbd5e1; }
+.abstract-box {
+  background: #f8fafc;
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 4px;
+  font-size: 0.96rem;
+  color: #1e293b;
+}
+.pdf-frame {
+  width: 100%;
+  height: 820px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+pre.bib {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+.kw-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.kw {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 9px;
+  border-radius: 4px;
+}
+.notice {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-top: 14px;
+}
+footer {
+  max-width: 1080px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+code.hash {
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">EPAGOGE Research · Collatz Program (v20.0.0)</a>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="index.html">All 5 Papers</a>
+        <a href="executive-overview.html">Fast-Skim</a>
+        <a href="binary-squaring-tower-3m-exclusion.html">Squaring-Tower</a>
+        <a href="volume-1-carry-horizon-shtuka.html">Volume I</a>
+        <a href="volume-2-cross-radix-torus.html">Volume II</a>
+        <a href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">GitHub &amp; Verifiers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="hero">
+      <span class="badge">Volume I Monograph · 48 Unconditional Theorems &amp; Propositions (90 pp.)</span>
+      <h1>Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem</h1>
+      <div class="meta">
+        <strong>Justin T. Hill</strong> · <em>EPAGOGE Research</em> (<a href="mailto:justin@epagoge.io">justin@epagoge.io</a>) ·
+        Published 2026-12-12 · 90 pages · Report <code>EPAGOGE-2026-COLLATZ-VOL1-v20</code> · License: CC-BY-4.0
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf">Download PDF (14.07 MB)</a>
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/paper/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.tex" target="_blank" rel="noopener">LaTeX Source (.tex)</a>
+        
+        <a class="btn" href="https://github.com/EPAGOGE/collatz-horizon-lab" target="_blank" rel="noopener">Rust &amp; Python Verifiers</a>
+        <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText);this.innerText='Copied BibTeX!';">Copy BibTeX</button>
+      </div>
+
+      <h2 style="margin-top:22px;">Abstract</h2>
+      <div class="abstract-box">Volume I establishes 48 machine-verified unconditional theorems and propositions across Sections 2-25 on the compressed 3n+1 Collatz map T_bit and the intrinsic binary-fuel Epoch Renormalization operator Phi_+(x) := T_{bit,+}^{L(x)-1}(x), audited against the Three-System Adversarial Litmus Test (3n+1 vs. 3n-1 vs. 5n+1) inside a standalone zero-unsafe Rust crate (#![forbid(unsafe_code)], 33/33 test suites). Key results include exact L^2 Shtuka transfer contraction, carry-free O(S^2) Matrix Product State (MPS) Fourier recursion out to 2^240, the 3n-1 Fourier-magnitude reflection and Karp-Farkas constant-lookahead Lyapunov impossibility theorems, self-contained Rust verification of all 1 &lt;= n &lt;= 2^46 = 70,368,744,177,664, ordered distinct-pair N(N-1)=0 endgame equivalence, Two-Term Koopman Fourier renormalization with Lifting-the-Exponent 3^r-mode resonance, and a zero-float Two-Stage Sturmian-Cramer operator proving unconditional &lt; 0.4459|H_L| (&gt;1.165-bit) cross-epoch survivor contraction across every unproved shell L &gt;= 47 -&gt; infinity with zero shell gap.</div>
+
+      <h2 style="margin-top:20px;">Key Contributions</h2>
+      <ul>
+      <li>Zero-truncation O(S^2) Bond-Dimension-(S+1) MPS Fourier recursion (evaluated to 2^240) &amp; 36.91% Free-Halving Spectral Zeros.</li>
+      <li>Rigorous impossibility barriers: 3n-1 Fourier-magnitude invariance, Karp–Farkas constant-lookahead residue-budget no-go, and Hölder–Parseval &gt;= 1 barrier.</li>
+      <li>Standalone #![forbid(unsafe_code)] Rust proof of all n &lt;= 2^46 (70.37T) + Two-Stage Koopman–LTE Sturmian–Cramér &lt; 0.4459|H_L| contraction across all L &gt;= 47 -&gt; infinity.</li>
+      </ul>
+
+      <div class="kw-list">
+      <span class="kw">Collatz problem</span>
+      <span class="kw">3n+1 conjecture</span>
+      <span class="kw">Shtuka coboundary gauge</span>
+      <span class="kw">Matrix Product States</span>
+      <span class="kw">2-adic transfer operator</span>
+      <span class="kw">Doob martingale</span>
+      <span class="kw">Koopman operator</span>
+      <span class="kw">Sturmian words</span>
+      <span class="kw">formal verification</span>
+      <span class="kw">Rust</span>
+      </div>
+      <p style="margin-top:14px;font-size:0.82rem;color:#64748b;">
+        PDF SHA-256: <code class="hash">46b7eba61dfe1c4e8f23b5a6b4130493f53a225a1c27bc5579ab549d6c50670e</code>
+      </p>
+    </article>
+
+    <section class="card">
+      <h2>Inline PDF Reader</h2>
+      <iframe class="pdf-frame" src="pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf" title="Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem">
+        <p>Your browser does not support inline PDFs. <a href="pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf">Download the PDF directly</a>.</p>
+      </iframe>
+    </section>
+
+    <section class="card">
+      <h2>Cite This Paper (BibTeX)</h2>
+      <pre class="bib" id="bib">@techreport{hill2026_volume_1_carry_horizon_shtuka,
+  author      = {Hill, Justin T.},
+  title       = {{Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem}},
+  institution = {EPAGOGE Research},
+  year        = {2026},
+  month       = dec,
+  number      = {EPAGOGE-2026-COLLATZ-VOL1-v20},
+  url         = {https://epagoge.github.io/collatz-horizon-lab/volume-1-carry-horizon-shtuka.html},
+  note        = {PDF: https://epagoge.github.io/collatz-horizon-lab/pdfs/EPAGOGE_Collatz_Carry_Horizon_Shtuka_Monograph_Dec2026.pdf}
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Justin T. Hill · EPAGOGE Research · Papers licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>;
+    formal verification code licensed under <a href="https://github.com/EPAGOGE/collatz-horizon-lab/blob/main/LICENSE">Apache-2.0</a>.
+  </footer>
+</body>
+</html>

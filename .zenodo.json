@@ -1,27 +1,30 @@
 {
-  "title": "Carry-Horizons, Zero-Sum Shtuka Gauges, and Exact Bond-Dimension-S MPS Reductions of the Collatz Problem (Monograph v19 & Zero-Unsafe Rust Formal Verification Suite)",
+  "title": "The EPAGOGE Collatz Carry-Horizon & Cross-Radix Torus Program: Volumes I & II (88 Unconditional Theorems & Propositions), Standalone W~650 Binary Squaring-Tower Paper, and Zero-Unsafe Rust Formal Verification Suites",
   "upload_type": "publication",
   "publication_type": "monograph",
-  "publication_date": "2026-12-11",
-  "version": "19.0.0",
+  "publication_date": "2026-12-12",
+  "version": "20.0.0",
   "creators": [
     {
       "name": "Hill, Justin T.",
       "affiliation": "EPAGOGE Research"
     }
   ],
-  "description": "Forty-six machine-verified unconditional theorems on the 3n+1 Collatz problem using Zero-Sum Shtuka Coboundary Gauges, Weyl Eigenvalue Perturbation Certification, Schur Carry-Horizon SVD, Multi-Step Cross-Radix Shtuka-Riesz Telescoping, Polynomial-Time 3-Adic Survivor Automatons, Single-Shell Distinct-Pair Chiral Interferometry, SL_2(Z) 51-Circuit Cycle Exclusion, Moreau-Necklace Feedback-Arc-Set Phase Boundaries, Empty-Sky 4-Axiom Pair-Extinction Solvers, Pinball Poincare River-Trunk Coalescence, Intrinsic Binary-Fuel Epoch Renormalization, Sparse-Survivor Coercive 3^u-Gap Monotonicity, Two-Term Koopman Fourier Renormalization & LTE 3^r-Mode Resonance, Zero-Float Two-Stage Sturmian-Cramer >1.16-Bit All-L Cross-Epoch Contraction (< 0.4459 |H_L| < 1/2 |H_L| for all L >= 47 -> infinity), and exact carry-free Bond-Dimension-(S+1) Matrix Product State (MPS) Fourier contraction, accompanied by a standalone zero-dependency #![forbid(unsafe_code)] Rust formal verifier (33/33 suites certifying all integers up to 2^46 = 70,368,744,177,664) and arbitrary-precision audit scripts.",
+  "description": "Complete multi-volume mathematical archive and formal machine-verification suite establishing 88 unconditionally proved theorems and propositions on multi-step carry interference across Base 2 and Base 3 and the 3n+1 Collatz dynamical system (universal Collatz convergence is not claimed; exact remaining L -> infinity analytic inequalities are isolated transparently). Includes: (1) Executive Fast-Skim Synthesis (11 pp., cross-indexing all 88 theorems across Volumes I & II); (2) Standalone Closed-Problem Paper (10 pp., 8 theorems, zero open gaps): Sharp Binary Squaring-Tower Zero Tradeoffs z(Y^2) + C(z(Y)+2, 2) >= m + 1, the W ~ 650 Sublinear O_K(sqrt(W log_2 W)) Negative-Borrow Staircase Crossover breaking finite-scale linear carry thermalization across all 2^K-th powers, and complete exclusion of 3^M via Reitwiesner-XOR NAF cyclotomic divisibility, 158.5M-bit u128 modular scan, and effective two-logarithm bounds; (3) Volume I — Carry-Horizon Shtuka Monograph (90 pp., 48 theorems & propositions, #![forbid(unsafe_code)] Rust verification of all n <= 2^46 = 70.37T across 33/33 suites, 240-bit O(S^2) MPS Fourier transfer, 3n-1 reflection & Karp-Farkas Lyapunov no-go theorems, distinct-pair endgame equivalence, and Two-Stage Koopman-LTE Sturmian-Cramer < 0.4459|H_L| contraction across all L >= 47 -> infinity); and (4) Volume II — Cross-Radix Torus & Squaring-Tower Monograph (52 pp., 40 theorems: 100% asymptotic Climbing Garden-of-Eden, 9^(-m) Holographic Secret-Sharing Blackout, universal n <= 7 Zero-Baker Sturmian rail ceiling, factored O(w L^2) Cross-Radix Torus & Big-Torus transfer operators, Two-Term Discrete-Atom IPR phase transition, 625x Abel-Summation < 1-worm Vaaler bound up to 1.55B modes, multi-wall carry-fiber saturation across 54.63M patterns / 41.4B pairs / 27.1B triples, complete non-monotone Ballot-excursion theory, and 100% effective Bugeaud-Laurent p-adic two-logarithm thresholds).",
   "access_right": "open",
-  "license": "Apache-2.0",
+  "license": "CC-BY-4.0",
   "keywords": [
     "Collatz problem",
     "3n+1 conjecture",
+    "binary Hamming weight",
+    "Non-Adjacent Form",
+    "powers of three",
+    "cross-radix Fourier analysis",
     "2-adic dynamical systems",
     "Matrix Product States",
-    "Shtuka coboundary gauge",
-    "cross-radix spectral complementarity",
+    "linear forms in logarithms",
     "formal verification",
     "Rust"
   ],
-  "notes": "Software and formal verification code in rust-verifier/ and *.py are licensed under Apache-2.0; research monograph and technical note PDFs/LaTeX in paper/, docs/, and figures/ are licensed under CC-BY-4.0."
+  "notes": "Research monographs, standalone papers, and figures in paper/, docs/, and figures/ are licensed under CC-BY-4.0; formal verification software and census engines in rust-verifier/, vol2-verifiers/, and *.py are licensed under Apache-2.0."
 }

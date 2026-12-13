@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://epagoge.github.io/collatz-horizon-lab/sitemap.xml
