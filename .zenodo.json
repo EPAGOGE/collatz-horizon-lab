@@ -1,18 +1,18 @@
 {
-  "title": "The EPAGOGE Collatz Carry-Horizon & Cross-Radix Torus Program: Volumes I & II (88 Unconditional Theorems & Propositions), Standalone W~650 Binary Squaring-Tower Paper, and Zero-Unsafe Rust Formal Verification Suites",
+  "title": "Carry-Horizons, Cross-Radix Torus Uncertainty, and Binary Squaring-Tower Sparsity in the Collatz Map: Volumes I & II, Executive Synthesis, and Formal Verification Suites",
   "upload_type": "publication",
-  "publication_type": "monograph",
-  "publication_date": "2026-12-12",
-  "version": "20.0.0",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-14",
+  "version": "21.0.0",
   "creators": [
     {
       "name": "Hill, Justin T.",
       "affiliation": "EPAGOGE Research"
     }
   ],
-  "description": "Complete multi-volume mathematical archive and formal machine-verification suite establishing 88 unconditionally proved theorems and propositions on multi-step carry interference across Base 2 and Base 3 and the 3n+1 Collatz dynamical system (universal Collatz convergence is not claimed; exact remaining L -> infinity analytic inequalities are isolated transparently). Includes: (1) Executive Fast-Skim Synthesis (11 pp., cross-indexing all 88 theorems across Volumes I & II); (2) Standalone Closed-Problem Paper (10 pp., 8 theorems, zero open gaps): Sharp Binary Squaring-Tower Zero Tradeoffs z(Y^2) + C(z(Y)+2, 2) >= m + 1, the W ~ 650 Sublinear O_K(sqrt(W log_2 W)) Negative-Borrow Staircase Crossover breaking finite-scale linear carry thermalization across all 2^K-th powers, and complete exclusion of 3^M via Reitwiesner-XOR NAF cyclotomic divisibility, 158.5M-bit u128 modular scan, and effective two-logarithm bounds; (3) Volume I — Carry-Horizon Shtuka Monograph (90 pp., 48 theorems & propositions, #![forbid(unsafe_code)] Rust verification of all n <= 2^46 = 70.37T across 33/33 suites, 240-bit O(S^2) MPS Fourier transfer, 3n-1 reflection & Karp-Farkas Lyapunov no-go theorems, distinct-pair endgame equivalence, and Two-Stage Koopman-LTE Sturmian-Cramer < 0.4459|H_L| contraction across all L >= 47 -> infinity); and (4) Volume II — Cross-Radix Torus & Squaring-Tower Monograph (52 pp., 40 theorems: 100% asymptotic Climbing Garden-of-Eden, 9^(-m) Holographic Secret-Sharing Blackout, universal n <= 7 Zero-Baker Sturmian rail ceiling, factored O(w L^2) Cross-Radix Torus & Big-Torus transfer operators, Two-Term Discrete-Atom IPR phase transition, 625x Abel-Summation < 1-worm Vaaler bound up to 1.55B modes, multi-wall carry-fiber saturation across 54.63M patterns / 41.4B pairs / 27.1B triples, complete non-monotone Ballot-excursion theory, and 100% effective Bugeaud-Laurent p-adic two-logarithm thresholds).",
+  "description": "Complete multi-volume mathematical archive and formal machine-verification suite establishing 122 unconditionally proved theorems and propositions on multi-step carry interference across Base 2 and Base 3 and the 3n+1 Collatz dynamical system (universal Collatz convergence is not claimed; exact remaining L -> infinity and K -> infinity analytic inequalities are isolated transparently). Includes Volume I (48 theorems & propositions, 2^46 Rust proof), Volume II (40 core theorems + 34 v21.0.0 supplement theorems [Theorems 89-122] across 14 dual-language zero-unsafe Rust & Python suites: U1440 <= 0.381846|H_L| all-L >= 47 contraction, 530-convergent cycle envelope S+K >= 186.27B, all-Z_{>0} w <= 84 wall-cycle extinction, 2-wall Ballot < 1-worm Big-Torus flip, Block-Basel 95.00% uniform all-scale saturation, 1.50e17 exhaustive half-depth certification, 59,049-state rare-event RG 2.01x bit-decay doubling on 1.1e350 tori, adelic solenoid chiral shell ejection, and Collatz-Frey elliptic curve at Szpiro boundary 6.000000 + 7.72M-necklace sieve), and the Standalone W~650 Binary Squaring-Tower & 3^M Exclusion Paper (8 theorems, zero open gaps).",
   "access_right": "open",
-  "license": "CC-BY-4.0",
+  "license": "cc-by-4.0",
   "keywords": [
     "Collatz problem",
     "3n+1 conjecture",

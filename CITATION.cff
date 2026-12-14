@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you reference these theorems, algorithms, or verification certificates, please cite this archive."
-title: "The EPAGOGE Collatz Carry-Horizon & Cross-Radix Torus Program: Volumes I & II (88 Unconditional Theorems & Propositions) and Zero-Unsafe Rust Verification Suites"
-version: "20.0.0"
-date-released: "2026-12-12"
+title: "The EPAGOGE Collatz Carry-Horizon & Cross-Radix Torus Program: Volumes I & II (122 Unconditional Theorems & Propositions) and Zero-Unsafe Rust Verification Suites"
+version: "21.0.0"
+date-released: "2026-12-14"
 authors:
   - family-names: "Hill"
     given-names: "Justin T."

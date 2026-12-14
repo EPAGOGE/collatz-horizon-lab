@@ -1,7 +1,7 @@
 # `collatz-horizon-lab` — The EPAGOGE Collatz Carry-Horizon & Cross-Radix Torus Program (Volumes I & II)
 
 **Author:** Justin T. Hill · **EPAGOGE Research** (`justin@epagoge.io`)  
-**Release:** Program Archive `v20.0.0` (December 2026) · **88 Unconditional Theorems & Propositions (Vol. I [48] + Vol. II [40])** · **`#![forbid(unsafe_code)]` Rust Verifiers ($2^{46}$ / $70.37\text{T}$ Frontier + $1.55\text{B}$-Mode Big-Torus & $54.63\text{M}$-Pattern Carry Suites)**
+**Release:** Program Archive `v21.0.0` (December 14, 2026) · **122 Unconditional Theorems & Propositions (Vol. I [48] + Vol. II [74])** · **`#![forbid(unsafe_code)]` Rust & Arbitrary-Precision Python Verifiers ($2^{46}$ / $70.37\text{T}$ Frontier + $722.2\text{T}$ Single-Lag + $1.1 \times 10^{350}$ `59,049`-State RG Big-Torus Suites)**
 
 ---
 
@@ -19,7 +19,8 @@
    *Cross-Radix Torus Uncertainty, Binary Squaring-Tower Sparsity, and Multi-Wall Carry Dynamics in the Collatz Map (40 unconditional theorems across Parts I–VI, accompanied by [`vol2-verifiers/`](vol2-verifiers/)).*
 5. **[4-Page Companion Technical Note — Web Page](https://epagoge.github.io/collatz-horizon-lab/adelic-ghost-carry-note.html)** · **[PDF](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.pdf)** ([LaTeX](paper/EPAGOGE_Collatz_2Adic_Budget_Trap_and_Adelic_Escape_Note_Dec2026.tex))  
    *Why Modular Residue-Profile Budgets Hit the "One-Profile vs. Three-Profile" Wall in Collatz — and How Coercive Adelic Ghost-Carry Potentials Break It.*
-6. **[Volume I Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)** · **[Volume II Verifiers Guide](vol2-verifiers/README.md)**
+6. **[Volume II `v21.0.0` Supplement — Condensed Reference for Theorems 89–122 (`[Vol. II, Thms 41–74]`)](docs/volume-2-part-vii-theorems-89-122.md)** · **[Volume I Architecture & Audit Blueprint](docs/collatz_carry_horizon_shtuka_blueprint.md)** · **[Volume II Verifiers Guide (`74` Vol. II Theorems)](vol2-verifiers/README.md)**  
+   *Condenses the 34 post-`v20.0.0` machine-verified theorems (`Theorems 89–122` across 14 new dual-language Rust/Python suites in [`vol2-verifiers/`](vol2-verifiers/)): `U1440` $\le 0.381846|\mathcal{H}_L|$ all-$L \ge 47 \to \infty$ contraction, `530`-convergent cycle envelope ($S + K \ge 186.27\text{B}$), all-$\mathbb{Z}_{>0}$ $w \le 84$ wall-cycle extinction, `2-wall` Ballot-pruned `< 1`-worm Big-Torus flip, Block-Basel `95.00%` uniform all-scale saturation, $1.50 \times 10^{17}$ exhaustive half-depth certification, `59,049`-state rare-event RG (`2.01x` bit-decay doubling on $1.1 \times 10^{350}$ tori), adelic $(2,3)$-solenoid chiral shell ejection, and Collatz–Frey elliptic curve at Szpiro boundary `6.000000` + `7.72M`-necklace sieve (universal Collatz convergence is not claimed; exact open asymptotic conditions isolated in Section 5).*
 
 ![Stage 33: Two-Term Koopman Renormalization, LTE 3^r-Mode Resonance & Two-Stage >1.16-Bit All-L Contraction](figures/Collatz_Stage33_Koopman_LTE_and_TwoStage_Sturmian_Cramer.png)
 
